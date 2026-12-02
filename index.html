@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eindhoven Trust Bank | Secure Online Banking</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">
+      <div class="logo-icon">ETB</div>
+      <span>Eindhoven Trust Bank</span>
+    </div>
+    <div class="nav-links">
+      <a href="index.html" class="active">Home</a>
+      <a href="login.html">Internet Banking</a>
+      <a href="register.html" class="btn btn-primary btn-sm">Open an Account</a>
+    </div>
+  </nav>
+
+  <div class="trust-bar">
+    <span>🔒 256-bit encryption</span>
+    <span>🛡 Fraud monitoring 24/7</span>
+    <span>✓ Biometric login supported</span>
+    <span>🇳🇱 Based in Eindhoven, Netherlands</span>
+  </div>
+
+  <section class="hero">
+    <h1>Your money.<br>Protected. Accessible.</h1>
+    <p>Personal and business microfinance banking for Eindhoven and beyond. Manage payments, savings, investments and more — securely online.</p>
+    <div class="hero-actions">
+      <a href="register.html" class="btn btn-primary">Open an Account</a>
+      <a href="login.html" class="btn btn-outline">Log in to Internet Banking</a>
+    </div>
+  </section>
+
+  <section class="features">
+    <h2>Everyday banking, built for real life</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="icon">🔒</div>
+        <h3>Bank-grade security</h3>
+        <p>Biometric verification, transaction PIN, real-time fraud scoring and session protection keep your account safe.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">💶</div>
+        <h3>Local & international payments</h3>
+        <p>SEPA, SWIFT-style transfers, instant payments and mobile top-ups — with clear fees and limits.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">📈</div>
+        <h3>Save, borrow & invest</h3>
+        <p>Savings goals, microloans and investment products designed for individuals and small businesses.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">👁️</div>
+        <h3>Full activity oversight</h3>
+        <p>Every payment is logged. Unusual activity is flagged. You stay in control of your money.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">💳</div>
+        <h3>Virtual debit card</h3>
+        <p>Instant virtual card for online payments. Freeze or unfreeze anytime from Internet Banking.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🎧</div>
+        <h3>Customer service</h3>
+        <p>Contact the bank for account help — tickets, callbacks, and urgent support if your account is frozen, blocked, or compromised.</p>
+      </div>
+    </div>
+  </section>
+
+  
+  <section class="features" style="padding-top:0;">
+    <h2>About the bank</h2>
+    <div class="section-card" style="max-width:900px;margin:0 auto;">
+      <p style="color:var(--text-muted);line-height:1.75;">
+        Eindhoven Trust Bank N.V. provides personal and small-business banking services with a focus on accessible finance in the Netherlands.
+        The institution maintains SEPA participation and SWIFT addressability (BIC <strong>ETBUNL2A</strong>) for domestic and cross-border payments.
+        Client ledgers, transaction monitoring, and verification controls form part of day-to-day operations.
+      </p>
+      <p style="color:var(--text-muted);line-height:1.75;margin-top:0.8rem;font-size:0.9rem;">
+        Legal name: Eindhoven Trust Bank N.V. · Registered office: Eindhoven · KvK 87654321 · LEI 724500ETBEINDH0VEN01
+      </p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <h4>Eindhoven Trust Bank N.V.</h4>
+        <p>Stratumseind 1<br>5611 EU Eindhoven<br>Netherlands<br>
+        BIC: ETBUNL2A<br>KvK: 87654321<br>LEI: 724500ETBEINDH0VEN01</p>
+      </div>
+      <div>
+        <h4>Internet Banking</h4>
+        <p><a href="login.html">Log in</a><br><a href="register.html">Open an account</a></p>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <p>+31 40 123 4567<br>support@eindhoventrustbank.nl<br>Fraud: +31 40 999 0000</p>
+      </div>
+      <div>
+        <h4>Security</h4>
+        <p>Never share your password or PIN.<br>Eindhoven Trust Bank will never ask for your full credentials by email.</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      © 2026 Eindhoven Trust Bank N.V. All rights reserved.<br>
+      Stratumseind 1, 5611 EU Eindhoven · BIC ETBUNL2A · Please log out when your session is finished.
+    </div>
+  </footer>
+
+  <script src="js/core.js"></script>
+  <script>
+    if (getCurrentUser()) window.location.href = "dashboard.html";
+  </script>
+</body>
+</html>

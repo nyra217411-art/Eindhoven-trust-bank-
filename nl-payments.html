@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payments | Eindhoven Trust Bank</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="navContainer"></div>
+  <div class="dashboard">
+    <div class="dashboard-header">
+      <div>
+        <h1>Payments & Receiving</h1>
+        <p class="welcome">iDEAL · Payment request · SEPA transfer · Open banking</p>
+      </div>
+    </div>
+
+    <div class="balance-cards">
+      <div class="balance-card primary">
+        <div class="label">Balance</div>
+        <div class="amount" id="saldo">€0</div>
+        <div class="meta iban-display" id="ibanLine">IBAN —</div>
+      </div>
+      <div class="balance-card">
+        <div class="label">Account status</div>
+        <div class="amount" style="font-size:1.2rem;" id="statusLine">—</div>
+        <div class="meta">BIC ETBUNL2A · SEPA</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;" class="nl-grid">
+
+      <div class="section-card">
+        <h2>SEPA Transfer</h2>
+        <div id="ovAlert" class="alert"></div>
+        <form id="ovForm">
+          <div class="form-group">
+            <label>To IBAN</label>
+            <input type="text" id="ovIban" required placeholder="NL00 BANK 0123 4567 89" class="iban-display">
+          </div>
+          <div class="form-group">
+            <label>Amount (€)</label>
+            <input type="number" id="ovAmount" required min="0.01" step="0.01">
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <input type="text" id="ovDesc" placeholder="Payment reference">
+          </div>
+          <div class="form-group">
+            <label>Transaction PIN</label>
+            <input type="password" id="ovPin" maxlength="6" placeholder="Optional">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Send transfer</button>
+        </form>
+      </div>
+
+      <div class="section-card">
+        <h2>Payment request</h2>
+        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.8rem;">Create a request and share the code (Tikkie-style).</p>
+        <div id="prAlert" class="alert"></div>
+        <form id="prForm">
+          <div class="form-group">
+            <label>Amount (€)</label>
+            <input type="number" id="prAmount" required min="0.01" step="0.01">
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <input type="text" id="prDesc" placeholder="e.g. dinner, gift">
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Create payment request</button>
+        </form>
+        <div id="prList" style="margin-top:1rem;"></div>
+        <hr style="margin:1rem 0;border:none;border-top:1px solid var(--border);">
+        <h3 style="font-size:1rem;">Pay a request</h3>
+        <div class="form-group">
+          <label>Code</label>
+          <input type="text" id="payCode" placeholder="Share code">
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="payReq()">Pay</button>
+      </div>
+
+      <div class="section-card">
+        <h2>iDEAL payment</h2>
+        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.8rem;">Pay a merchant or service via iDEAL.</p>
+        <div id="idealAlert" class="alert"></div>
+        <form id="idealForm">
+          <div class="form-group">
+            <label>Merchant / beneficiary</label>
+            <input type="text" id="idealMerchant" required placeholder="e.g. webshop, NS, municipality">
+          </div>
+          <div class="form-group">
+            <label>Amount (€)</label>
+            <input type="number" id="idealAmount" required min="0.01" step="0.01">
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <input type="text" id="idealDesc" placeholder="Order number">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Pay with iDEAL</button>
+        </form>
+      </div>
+
+      <div class="section-card">
+        <h2>Open banking (PSD2)</h2>
+        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.8rem;">Manage consents for account information services.</p>
+        <div id="obAlert" class="alert"></div>
+        <form id="obForm">
+          <div class="form-group">
+            <label>Service provider (TPP)</label>
+            <input type="text" id="obTpp" required placeholder="e.g. accounting app">
+          </div>
+          <div class="form-group">
+            <label>Scope</label>
+            <select id="obScope">
+              <option value="accounts balances">Balances & accounts</option>
+              <option value="accounts balances transactions">Including transactions</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-secondary btn-sm">Grant consent</button>
+        </form>
+        <div id="obList" style="margin-top:1rem;"></div>
+      </div>
+
+      <div class="section-card" style="grid-column:1/-1;">
+        <h2>Recent movements (Credit / Debit)</h2>
+        <div style="overflow-x:auto;">
+          <table class="tx-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Description</th>
+                <th>Counterparty</th>
+                <th>Amount</th>
+                <th>Method</th>
+              </tr>
+            </thead>
+            <tbody id="mutBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <h4>Eindhoven Trust Bank N.V.</h4>
+        <p>Stratumseind 1, 5611 EU Eindhoven<br>BIC: ETBUNL2A · SEPA participant</p>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <p>+31 40 123 4567<br>support@eindhoventrustbank.nl</p>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 Eindhoven Trust Bank. All rights reserved.</div>
+  </footer>
+
+  <script src="js/core.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    const user = requireAuth();
+    document.getElementById("navContainer").innerHTML = renderNav("nl-payments");
+
+    function refreshHeader() {
+      const u = getCurrentUser();
+      document.getElementById("saldo").textContent = formatMoney(u.balance);
+      document.getElementById("ibanLine").textContent = "IBAN " + formatIbanDisplay(u.accountNumber);
+      const st = getAccountStatus(u);
+      document.getElementById("statusLine").innerHTML = '<span class="badge ' + st.color + '">' + st.label + '</span>';
+    }
+
+    document.getElementById("ovForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const result = enhancedTransfer(user.id, {
+        toAccount: document.getElementById("ovIban").value.replace(/\s/g, ""),
+        amount: document.getElementById("ovAmount").value,
+        description: document.getElementById("ovDesc").value,
+        scope: "local",
+        method: "SEPA",
+        pin: document.getElementById("ovPin").value
+      });
+      const a = document.getElementById("ovAlert");
+      a.className = result.success ? "alert alert-success show" : "alert alert-error show";
+      a.textContent = result.success ? "Transfer completed." : result.message;
+      if (result.success) { this.reset(); refreshHeader(); renderMut(); }
+    });
+
+    document.getElementById("prForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const r = createPaymentRequest(user.id, document.getElementById("prAmount").value, document.getElementById("prDesc").value);
+      const a = document.getElementById("prAlert");
+      if (r.success) {
+        a.className = "alert alert-success show";
+        a.textContent = "Payment request created. Code: " + r.request.linkCode;
+        this.reset();
+        renderPR();
+      } else {
+        a.className = "alert alert-error show";
+        a.textContent = r.message;
+      }
+    });
+
+    function renderPR() {
+      const list = getPaymentRequests(user.id).slice(0, 5);
+      document.getElementById("prList").innerHTML = list.length ? list.map(r => `
+        <div style="border:1px solid var(--border);border-radius:8px;padding:0.6rem;margin-bottom:0.4rem;font-size:0.85rem;">
+          <strong>${formatMoney(r.amount)}</strong> – ${r.description}
+          <span class="badge ${r.status==='open'?'badge-warning':'badge-success'}">${r.status}</span><br>
+          Code: <span class="iban-display">${r.linkCode}</span>
+        </div>
+      `).join("") : "";
+    }
+
+    function payReq() {
+      const r = payPaymentRequest(user.id, document.getElementById("payCode").value.trim().toUpperCase());
+      alert(r.success ? r.message : r.message);
+      if (r.success) { refreshHeader(); renderMut(); }
+    }
+
+    document.getElementById("idealForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const r = idealPay(user.id, document.getElementById("idealMerchant").value,
+        document.getElementById("idealAmount").value, document.getElementById("idealDesc").value);
+      const a = document.getElementById("idealAlert");
+      a.className = r.success ? "alert alert-success show" : "alert alert-error show";
+      a.textContent = r.success ? "iDEAL payment successful." : r.message;
+      if (r.success) { this.reset(); refreshHeader(); renderMut(); }
+    });
+
+    document.getElementById("obForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      addOpenBankingConsent(user.id, document.getElementById("obTpp").value, document.getElementById("obScope").value);
+      document.getElementById("obAlert").className = "alert alert-success show";
+      document.getElementById("obAlert").textContent = "Consent registered.";
+      this.reset();
+      renderOB();
+    });
+
+    function renderOB() {
+      const list = getOpenBankingConsents(user.id);
+      document.getElementById("obList").innerHTML = list.length ? list.map(c => `
+        <div style="border:1px solid var(--border);border-radius:8px;padding:0.5rem;margin-bottom:0.4rem;font-size:0.85rem;display:flex;justify-content:space-between;">
+          <span>${c.tppName} · ${c.scope} · <span class="badge ${c.status==='active'?'badge-success':'badge-warning'}">${c.status}</span></span>
+          ${c.status==='active'?'<button class="btn btn-danger btn-sm" onclick="revokeConsent(\''+c.id+'\');renderOB();">Revoke</button>':''}
+        </div>
+      `).join("") : '<p style="color:var(--text-muted);font-size:0.85rem;">No active consents.</p>';
+    }
+
+    function renderMut() {
+      const txs = getTransactions(user.id).slice(0, 12);
+      document.getElementById("mutBody").innerHTML = txs.map(t => `
+        <tr>
+          <td>${formatDate(t.date)}</td>
+          <td><span class="badge ${t.type==='credit'?'badge-success':'badge-warning'}">${t.type === 'credit' ? 'Credit' : 'Debit'}</span></td>
+          <td>${t.description}</td>
+          <td>${t.counterparty || '—'}</td>
+          <td class="tx-amount ${t.type}">${t.type==='credit'?'+':'-'}${formatMoney(t.amount)}</td>
+          <td>${t.method || t.category || '—'}</td>
+        </tr>
+      `).join("") || '<tr><td colspan="6">No movements</td></tr>';
+    }
+
+    refreshHeader();
+    renderPR();
+    renderOB();
+    renderMut();
+  </script>
+  <style>
+    @media (max-width: 768px) { .nl-grid { grid-template-columns: 1fr !important; } }
+  </style>
+</body>
+</html>

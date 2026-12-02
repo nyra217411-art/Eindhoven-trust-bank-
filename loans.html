@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loans | Eindhoven Trust Bank</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="navContainer"></div>
+
+  <div class="dashboard">
+    <div class="dashboard-header">
+      <div>
+        <h1>Microloans</h1>
+        <p class="welcome">Request a personal microloan up to €15,000 · Fast approval for smaller amounts</p>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;" class="loans-grid">
+      <div class="section-card">
+        <h2>Request a Loan</h2>
+        <div id="loanAlert" class="alert"></div>
+        <form id="loanForm">
+          <div class="form-group">
+            <label>Amount (€) — min 100, max 15,000</label>
+            <input type="number" id="loanAmount" required min="100" max="15000" step="50" placeholder="1000">
+          </div>
+          <div class="form-group">
+            <label>Duration (months)</label>
+            <select id="loanMonths">
+              <option value="6">6 months</option>
+              <option value="12" selected>12 months</option>
+              <option value="18">18 months</option>
+              <option value="24">24 months</option>
+              <option value="36">36 months</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Purpose</label>
+            <select id="loanPurpose">
+              <option>Personal</option>
+              <option>Home Improvement</option>
+              <option>Education</option>
+              <option>Business / Startup</option>
+              <option>Medical</option>
+              <option>Debt Consolidation</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Submit Loan Request</button>
+        </form>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin-top:1rem;">
+          Interest rates depend on your account tier. Small loans (≤ €2,000) may qualify for faster approval.
+        </p>
+      </div>
+
+      <div class="section-card">
+        <h2>Your Loans</h2>
+        <div id="loansList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Repay Modal -->
+  <div class="modal-overlay" id="repayModal">
+    <div class="modal">
+      <button class="modal-close" onclick="document.getElementById('repayModal').classList.remove('show')">×</button>
+      <h2>Repay Loan</h2>
+      <div id="repayAlert" class="alert"></div>
+      <form id="repayForm">
+        <input type="hidden" id="repayLoanId">
+        <div class="form-group">
+          <label>Amount to repay (€)</label>
+          <input type="number" id="repayAmount" required min="0.01" step="0.01">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Make Repayment</button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <h4>Eindhoven Trust Bank</h4>
+      <p>Stratumseind 1<br>5611 EU Eindhoven<br>Netherlands</p>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <p>+31 40 123 4567<br>support@eindhoventrustbank.nl<br>Fraud line: +31 40 999 0000</p>
+    </div>
+    <div>
+      <h4>Security</h4>
+      <p>Never share your password or PIN.<br>Always log out after your session.</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    © 2026 Eindhoven Trust Bank. All rights reserved.
+  </div>
+</footer>
+
+  <script src="js/core.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    const user = requireAuth();
+    document.getElementById("navContainer").innerHTML = renderNav("loans");
+
+    document.getElementById("loanForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const result = requestLoan(user.id, {
+        amount: document.getElementById("loanAmount").value,
+        months: document.getElementById("loanMonths").value,
+        purpose: document.getElementById("loanPurpose").value
+      });
+      const alertEl = document.getElementById("loanAlert");
+      if (result.success) {
+        alertEl.className = "alert alert-success show";
+        alertEl.textContent = "Loan request submitted! Small loans may be approved automatically.";
+        this.reset();
+        setTimeout(renderLoans, 2000);
+      } else {
+        alertEl.className = "alert alert-error show";
+        alertEl.textContent = result.message;
+      }
+    });
+
+    function renderLoans() {
+      const loans = getLoans(user.id);
+      const el = document.getElementById("loansList");
+      if (loans.length === 0) {
+        el.innerHTML = '<p style="color:var(--text-muted);">No loans yet.</p>';
+        return;
+      }
+      el.innerHTML = loans.map(l => {
+        const remaining = Math.round((l.totalRepay - l.paid) * 100) / 100;
+        const pct = Math.min(100, Math.round((l.paid / l.totalRepay) * 100));
+        return `
+          <div style="border:1px solid var(--border);border-radius:10px;padding:1rem;margin-bottom:0.8rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${formatMoney(l.amount)} – ${l.purpose}</strong>
+              <span class="badge ${l.status === 'active' ? 'badge-success' : l.status === 'completed' ? 'badge-info' : l.status === 'pending' ? 'badge-warning' : 'badge-danger'}">${l.status}</span>
+            </div>
+            <div style="font-size:0.85rem;color:var(--text-muted);margin-top:0.4rem;">
+              ${l.months} months · ${l.interestRate}% interest · Monthly: ${formatMoney(l.monthly)}
+            </div>
+            ${l.status === 'active' || l.status === 'completed' ? `
+              <div class="progress-bar"><div class="fill" style="width:${pct}%"></div></div>
+              <div style="font-size:0.8rem;display:flex;justify-content:space-between;">
+                <span>Paid: ${formatMoney(l.paid)}</span>
+                <span>Remaining: ${formatMoney(remaining)}</span>
+              </div>
+              ${l.status === 'active' ? `<button class="btn btn-primary btn-sm mt-1" onclick="openRepay('${l.id}', ${remaining})">Repay</button>` : ''}
+            ` : ''}
+          </div>
+        `;
+      }).join("");
+    }
+    renderLoans();
+
+    function openRepay(id, max) {
+      document.getElementById("repayLoanId").value = id;
+      document.getElementById("repayAmount").value = max;
+      document.getElementById("repayAmount").max = max;
+      document.getElementById("repayModal").classList.add("show");
+    }
+
+    document.getElementById("repayForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const result = repayLoan(document.getElementById("repayLoanId").value, document.getElementById("repayAmount").value);
+      const alertEl = document.getElementById("repayAlert");
+      if (result.success) {
+        alertEl.className = "alert alert-success show";
+        alertEl.textContent = "Repayment successful!";
+        setTimeout(() => {
+          document.getElementById("repayModal").classList.remove("show");
+          alertEl.className = "alert";
+          renderLoans();
+        }, 1200);
+      } else {
+        alertEl.className = "alert alert-error show";
+        alertEl.textContent = result.message;
+      }
+    });
+  </script>
+  <style>
+    @media (max-width: 768px) {.loans-grid { grid-template-columns: 1fr !important; } }
+  </style>
+</body>
+</html>

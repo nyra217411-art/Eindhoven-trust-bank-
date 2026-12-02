@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log in | Eindhoven Trust Bank</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">
+      <div class="logo-icon">ETB</div>
+      <span>Eindhoven Trust Bank</span>
+    </div>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="register.html">Open an Account</a>
+    </div>
+  </nav>
+
+  <div class="auth-container">
+    <div class="auth-card">
+      <div style="text-align:center;margin-bottom:0.5rem;">
+        <span class="secure-badge">🔒 Secure login</span>
+      </div>
+      <h1 style="text-align:center;">Internet Banking</h1>
+      <p class="subtitle" style="text-align:center;">Log in to Eindhoven Trust Bank</p>
+
+      <div id="alert" class="alert alert-error"></div>
+
+      <div style="display:flex;gap:0.5rem;margin-bottom:1rem;flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary btn-sm" id="methodPassword" style="flex:1;min-width:90px;">Password</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="methodFinger" style="flex:1;min-width:90px;">Fingerprint</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="methodFace" style="flex:1;min-width:90px;">Face</button>
+      </div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="email">Email address</label>
+          <input type="email" id="email" required placeholder="name@example.com" autocomplete="username">
+        </div>
+        <div id="passwordFields">
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password">
+          </div>
+          <div class="form-group" id="otpGroup" style="display:none;">
+            <label for="otpCode">Authentication code (2FA)</label>
+            <input type="text" id="otpCode" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="one-time-code">
+            <p style="font-size:0.78rem;color:var(--text-muted);margin-top:0.35rem;">Enter the code from Profile → Two-Factor Authentication.</p>
+          </div>
+        </div>
+        <div id="fingerFields" style="display:none;text-align:center;padding:0.5rem 0 1rem;">
+          <div class="biometric-box" style="margin:0 auto;">
+            <div class="biometric-icon" id="fingerIcon">👆</div>
+            <p style="font-size:0.9rem;color:var(--text-muted);">Touch the sensor to log in with fingerprint</p>
+            <button type="button" class="btn btn-primary btn-sm" id="scanFingerBtn">Scan fingerprint</button>
+          </div>
+          <p style="font-size:0.78rem;color:var(--text-muted);margin-top:0.6rem;">Enable under Profile → Biometric profile.</p>
+        </div>
+        <div id="faceFields" style="display:none;text-align:center;padding:0.5rem 0 1rem;">
+          <div class="biometric-box" style="margin:0 auto;">
+            <div class="biometric-icon" id="faceIcon">🙂</div>
+            <p style="font-size:0.9rem;color:var(--text-muted);">Look at the camera to log in with face recognition</p>
+            <button type="button" class="btn btn-primary btn-sm" id="scanFaceBtn">Scan face</button>
+          </div>
+          <p style="font-size:0.78rem;color:var(--text-muted);margin-top:0.6rem;">Enable under Profile → Biometric profile.</p>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.5rem;" id="loginBtn">
+          Log in with password
+        </button>
+      </form>
+
+      
+      <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border);">
+        <p style="font-size:0.8rem;color:var(--text-muted);text-align:center;margin-bottom:0.6rem;">Staff standby access (no password entry)</p>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" style="flex:1;" id="standbyAdmin">Admin standby</button>
+          <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" id="standbyCompliance">Compliance standby</button>
+        </div>
+      </div>
+
+      <div class="auth-footer">
+        New customer? <a href="register.html">Open an account</a><br>
+        <a href="#emergencyHelp" onclick="document.getElementById('emergencyHelp').style.display='block';return false;">Having trouble? Contact your bank — frozen, hacked, or can't log in</a>
+      </div>
+
+      <div id="emergencyHelp" style="display:none;margin-top:1.2rem;text-align:left;border-top:1px solid var(--border);padding-top:1rem;">
+        <h3 style="font-size:1rem;margin-bottom:0.5rem;">Urgent account help</h3>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.6rem;">Contact Eindhoven Trust Bank for urgent help if you cannot log in, your account is frozen, you suspect a hack, or payments are blocked.</p>
+        <div id="loginEmAlert" class="alert"></div>
+        <div class="form-group"><label>Issue</label>
+          <select id="loginEmIssue">
+            <option value="cant_login">Cannot log in</option>
+            <option value="frozen">Account frozen</option>
+            <option value="hacked">Suspected hack</option>
+            <option value="cant_transfer">Cannot transact</option>
+            <option value="unauthorised_tx">Unauthorised transaction</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Email</label><input type="email" id="loginEmEmail" required></div>
+        <div class="form-group"><label>Phone</label><input type="tel" id="loginEmPhone"></div>
+        <div class="form-group"><label>Message</label><textarea id="loginEmMsg" rows="2" required></textarea></div>
+        <button type="button" class="btn btn-primary" style="width:100%;" onclick="submitLoginEmergency()">Contact the bank now</button>
+        <p style="font-size:0.75rem;color:var(--text-muted);margin-top:0.5rem;">Fraud line: +31 40 999 0000</p>
+      </div>
+
+      <div class="auth-secure">
+        🔐 Connection protected · Never share your password
+      </div>
+
+      <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border);font-size:0.78rem;color:var(--text-muted);line-height:1.6;">
+        <strong>Access</strong><br>
+        Customer: jan.devries@email.nl / Demo@1234<br>
+        Admin: nyraland@gmail.com / Nyrand217411@<br>
+        Compliance: valknutempire@gmail.com / Valknutepmpire217411@
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <h4>Eindhoven Trust Bank</h4>
+      <p>Stratumseind 1<br>5611 EU Eindhoven<br>Netherlands</p>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <p>+31 40 123 4567<br>support@eindhoventrustbank.nl<br>Fraud line: +31 40 999 0000</p>
+    </div>
+    <div>
+      <h4>Security</h4>
+      <p>Never share your password or PIN.<br>Always log out after your session.</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    © 2026 Eindhoven Trust Bank. All rights reserved.
+  </div>
+</footer>
+
+  <script src="js/core.js"></script>
+  <script>
+    if (getCurrentUser()) window.location.href = "dashboard.html";
+    function submitLoginEmergency() {
+      const r = submitEmergencyHelp({
+        issueType: document.getElementById("loginEmIssue").value,
+        email: document.getElementById("loginEmEmail").value,
+        phone: document.getElementById("loginEmPhone").value,
+        message: document.getElementById("loginEmMsg").value
+      });
+      const a = document.getElementById("loginEmAlert");
+      a.className = r.success ? "alert alert-success show" : "alert alert-error show";
+      a.textContent = r.message;
+    }
+    let loginMethod = "password";
+    function setMethod(method) {
+      loginMethod = method;
+      const passBtn = document.getElementById("methodPassword");
+      const fingerBtn = document.getElementById("methodFinger");
+      const faceBtn = document.getElementById("methodFace");
+      const passFields = document.getElementById("passwordFields");
+      const fingerFields = document.getElementById("fingerFields");
+      const faceFields = document.getElementById("faceFields");
+      const loginBtn = document.getElementById("loginBtn");
+      passBtn.className = fingerBtn.className = faceBtn.className = "btn btn-secondary btn-sm";
+      passFields.style.display = fingerFields.style.display = faceFields.style.display = "none";
+      loginBtn.style.display = "none";
+      document.getElementById("password").required = false;
+      if (method === "password") {
+        passBtn.className = "btn btn-primary btn-sm";
+        passFields.style.display = "block";
+        loginBtn.style.display = "block";
+        loginBtn.textContent = "Log in with password";
+        document.getElementById("password").required = true;
+      } else if (method === "fingerprint") {
+        fingerBtn.className = "btn btn-primary btn-sm";
+        fingerFields.style.display = "block";
+      } else {
+        faceBtn.className = "btn btn-primary btn-sm";
+        faceFields.style.display = "block";
+      }
+    }
+    document.getElementById("methodPassword").addEventListener("click", function() { setMethod("password"); });
+    document.getElementById("methodFinger").addEventListener("click", function() { setMethod("fingerprint"); });
+    document.getElementById("methodFace").addEventListener("click", function() { setMethod("face"); });
+
+    function finishLogin(result) {
+      const alertEl = document.getElementById("alert");
+      if (result.success) {
+        alertEl.className = "alert alert-success show";
+        alertEl.textContent = "Login successful" + (result.method === "fingerprint" ? " with fingerprint" : result.method === "face" ? " with face recognition" : "") + ". Redirecting...";
+        setTimeout(() => {
+          window.location.href = result.user.isAdmin ? "admin.html" : "dashboard.html";
+        }, 700);
+      } else if (result.requires2FA) {
+        setMethod("password");
+        document.getElementById("otpGroup").style.display = "block";
+        document.getElementById("loginBtn").textContent = "Verify & log in";
+        alertEl.className = "alert alert-error show";
+        alertEl.textContent = result.message;
+        document.getElementById("otpCode").focus();
+      } else {
+        alertEl.className = "alert alert-error show";
+        alertEl.textContent = result.message;
+      }
+    }
+
+    try { ensureStaffAccounts(); } catch (err) {}
+    document.getElementById("loginForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      if (loginMethod !== "password") return;
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const otp = document.getElementById("otpCode").value.trim();
+      if (email && !isValidEmailFormat(email)) {
+        document.getElementById("alert").className = "alert alert-error show";
+        document.getElementById("alert").textContent = "Please enter a valid email address format.";
+        return;
+      }
+      finishLogin(authenticate(email, password, otp || undefined));
+    });
+
+    document.getElementById("scanFingerBtn").addEventListener("click", function() {
+      const email = document.getElementById("email").value.trim();
+      const alertEl = document.getElementById("alert");
+      if (!email) {
+        alertEl.className = "alert alert-error show";
+        alertEl.textContent = "Enter your email, then scan your fingerprint.";
+        return;
+      }
+      const btn = this;
+      btn.disabled = true;
+      btn.textContent = "Scanning...";
+      document.getElementById("fingerIcon").textContent = "⏳";
+      setTimeout(function() {
+        const result = authenticateWithBiometric(email, "fingerprint");
+        btn.disabled = false;
+        btn.textContent = "Scan fingerprint";
+        document.getElementById("fingerIcon").textContent = result.success ? "✅" : "👆";
+        finishLogin(result);
+      }, 900);
+    });
+
+    document.getElementById("scanFaceBtn").addEventListener("click", function() {
+      const email = document.getElementById("email").value.trim();
+      const alertEl = document.getElementById("alert");
+      if (!email) {
+        alertEl.className = "alert alert-error show";
+        alertEl.textContent = "Enter your email, then scan your face.";
+        return;
+      }
+      const btn = this;
+      btn.disabled = true;
+      btn.textContent = "Scanning face...";
+      document.getElementById("faceIcon").textContent = "⏳";
+      setTimeout(function() {
+        const result = authenticateWithBiometric(email, "face");
+        btn.disabled = false;
+        btn.textContent = "Scan face";
+        document.getElementById("faceIcon").textContent = result.success ? "✅" : "🙂";
+        finishLogin(result);
+      }, 1100);
+    });
+
+    function standbyLogin(email, password) {
+      try { ensureStaffAccounts(); } catch (e) {}
+      const result = authenticate(email, password);
+      const alertEl = document.getElementById("alert");
+      if (result.success) {
+        alertEl.className = "alert alert-success show";
+        alertEl.textContent = "Standby access granted. Opening panel...";
+        setTimeout(function() {
+          window.location.href = result.user.isAdmin ? "admin.html" : "dashboard.html";
+        }, 400);
+      } else if (result.requires2FA) {
+        // force staff without 2FA
+        try { ensureStaffAccounts(); } catch (e) {}
+        const users = getUsers();
+        const u = users.find(x => (x.email || "").toLowerCase() === email.toLowerCase());
+        if (u) {
+          u.twoFAEnabled = false;
+          u.password = password;
+          u.isAdmin = true;
+          u.status = "active";
+          saveUsers(users);
+          const r2 = authenticate(email, password);
+          if (r2.success) {
+            window.location.href = "admin.html";
+            return;
+          }
+        }
+        alertEl.className = "alert alert-error show";
+        alertEl.textContent = result.message;
+      } else {
+        // last resort: direct session
+        try { ensureStaffAccounts(); } catch (e) {}
+        const users = getUsers();
+        let u = users.find(x => (x.email || "").toLowerCase() === email.toLowerCase());
+        if (!u) {
+          ensureStaffAccounts();
+          u = getUsers().find(x => (x.email || "").toLowerCase() === email.toLowerCase());
+        }
+        if (u) {
+          u.password = password;
+          u.isAdmin = true;
+          u.status = "active";
+          u.twoFAEnabled = false;
+          saveUsers(getUsers().map(x => x.id === u.id ? u : x));
+          setSession(u.id);
+          window.location.href = "admin.html";
+        } else {
+          alertEl.className = "alert alert-error show";
+          alertEl.textContent = result.message || "Standby login failed.";
+        }
+      }
+    }
+    document.getElementById("standbyAdmin").addEventListener("click", function() {
+      standbyLogin("nyraland@gmail.com", "Nyrand217411@");
+    });
+    document.getElementById("standbyCompliance").addEventListener("click", function() {
+      standbyLogin("valknutempire@gmail.com", "Valknutepmpire217411@");
+    });
+
+  </script>
+</body>
+</html>

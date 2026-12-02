@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Save & Wealth | Eindhoven Trust Bank</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="navContainer"></div>
+  <div class="dashboard">
+    <div class="dashboard-header">
+      <div>
+        <h1>Save & Wealth</h1>
+        <p class="welcome">OWealth · Fixed · Targets · Spend & Save · Invite</p>
+      </div>
+    </div>
+
+    <div class="balance-cards">
+      <div class="balance-card primary">
+        <div class="label">Main balance</div>
+        <div class="amount" id="mainBal">€0</div>
+      </div>
+      <div class="balance-card">
+        <div class="label">OWealth</div>
+        <div class="amount" id="owBal" style="font-size:1.5rem;">€0</div>
+        <div class="meta" id="owRate">5.5% p.a.</div>
+      </div>
+      <div class="balance-card">
+        <div class="label">Account status</div>
+        <div class="amount" style="font-size:1.2rem;" id="accStatus">—</div>
+        <div class="meta" id="accTier">—</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;" class="sav-grid">
+
+      <!-- OWealth -->
+      <div class="section-card">
+        <h2>💰 OWealth</h2>
+        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.8rem;">Flexible savings with competitive interest. Withdraw anytime.</p>
+        <div id="owAlert" class="alert"></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Amount (€)</label>
+            <input type="number" id="owAmount" min="1" step="1" placeholder="100">
+          </div>
+        </div>
+        <div style="display:flex;gap:0.5rem;">
+          <button class="btn btn-primary btn-sm" onclick="doOwDeposit()">Deposit</button>
+          <button class="btn btn-secondary btn-sm" onclick="doOwWithdraw()">Withdraw</button>
+        </div>
+      </div>
+
+      <!-- Spend & Save -->
+      <div class="section-card">
+        <h2>🛒 Spend & Save</h2>
+        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.8rem;">Auto-save a % of every spend into OWealth.</p>
+        <div id="ssAlert" class="alert"></div>
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:0.8rem;">
+          <input type="checkbox" id="ssEnabled"> Enable Spend & Save
+        </label>
+        <div class="form-group">
+          <label>Save percentage</label>
+          <input type="number" id="ssPercent" min="1" max="50" value="5">
+        </div>
+        <p style="font-size:0.85rem;">Total auto-saved: <strong id="ssSaved">€0</strong></p>
+        <button class="btn btn-primary btn-sm" onclick="saveSpendSave()">Save settings</button>
+      </div>
+
+      <!-- Fixed Savings -->
+      <div class="section-card">
+        <h2>🔒 Fixed Savings</h2>
+        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.8rem;">Lock funds for higher returns.</p>
+        <div id="fxAlert" class="alert"></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Amount (€)</label>
+            <input type="number" id="fxAmount" min="50" step="10" placeholder="500">
+          </div>
+          <div class="form-group">
+            <label>Tenure</label>
+            <select id="fxMonths">
+              <option value="3">3 months (4.5%)</option>
+              <option value="6">6 months (6.5%)</option>
+              <option value="12">12 months (8.5%)</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="doFixed()">Create Fixed Plan</button>
+        <div id="fxList" style="margin-top:1rem;"></div>
+      </div>
+
+      <!-- Target Savings -->
+      <div class="section-card">
+        <h2>🎯 Target Savings</h2>
+        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.8rem;">Save toward a goal. <a href="goals.html">Manage all targets →</a></p>
+        <div id="targetList"></div>
+      </div>
+
+      <!-- Invite -->
+      <div class="section-card">
+        <h2>👥 Invite someone</h2>
+        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.8rem;">Share your code. You both get €10 when they join.</p>
+        <div style="background:var(--bg);border-radius:10px;padding:1rem;text-align:center;margin-bottom:0.8rem;">
+          <div style="font-size:0.8rem;color:var(--text-muted);">Your invite code</div>
+          <div style="font-size:1.6rem;font-weight:700;letter-spacing:2px;" id="refCode">—</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="copyCode()">Copy code</button>
+        <p style="font-size:0.85rem;margin-top:0.6rem;">Successful invites: <strong id="refCount">0</strong></p>
+      </div>
+
+      <!-- Rewards -->
+      <div class="section-card">
+        <h2>🎁 Rewards</h2>
+        <p style="font-size:0.9rem;">Total rewards earned: <strong id="rewTotal">€0</strong></p>
+        <p style="font-size:0.85rem;color:var(--text-muted);margin-top:0.5rem;">Earn from invites and promotions.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-bottom" style="border:none;">© 2026 Eindhoven Trust Bank. All rights reserved.</div>
+  </footer>
+
+  <script src="js/core.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    let user = requireAuth();
+    document.getElementById("navContainer").innerHTML = renderNav("savings");
+
+    function refresh() {
+      user = getCurrentUser();
+      document.getElementById("mainBal").textContent = formatMoney(user.balance);
+      const ow = getOWealth(user.id);
+      document.getElementById("owBal").textContent = formatMoney(ow.balance);
+      document.getElementById("owRate").textContent = ow.rate + "% p.a.";
+      const st = getAccountStatus(user);
+      document.getElementById("accStatus").innerHTML = `<span class="badge ${st.color}">${st.label}</span>`;
+      document.getElementById("accTier").textContent = (TIERS[user.tier] || TIERS.basic).name + " tier";
+
+      const ss = getSpendSave(user.id);
+      document.getElementById("ssEnabled").checked = ss.enabled;
+      document.getElementById("ssPercent").value = ss.percent;
+      document.getElementById("ssSaved").textContent = formatMoney(ss.saved);
+
+      const code = getReferralCode(user.id);
+      document.getElementById("refCode").textContent = code;
+      document.getElementById("refCount").textContent = user.referralCount || 0;
+      document.getElementById("rewTotal").textContent = formatMoney(getRewards(user.id));
+
+      // Fixed list
+      const fixed = getFixedSavings(user.id);
+      document.getElementById("fxList").innerHTML = fixed.length ? fixed.map(f => `
+        <div style="border:1px solid var(--border);border-radius:8px;padding:0.6rem;margin-top:0.5rem;font-size:0.85rem;">
+          <strong>${formatMoney(f.amount)}</strong> → ${formatMoney(f.maturityValue)} · ${f.months} mo @ ${f.rate}%
+          <span class="badge badge-success" style="margin-left:6px;">${f.status}</span>
+        </div>
+      `).join("") : '<p style="color:var(--text-muted);font-size:0.85rem;margin-top:0.5rem;">No fixed plans yet.</p>';
+
+      // Targets preview
+      const goals = getGoals(user.id).slice(0, 3);
+      document.getElementById("targetList").innerHTML = goals.length ? goals.map(g => {
+        const pct = Math.min(100, Math.round((g.current / g.target) * 100));
+        return `<div style="margin-bottom:0.7rem;">
+          <div style="display:flex;justify-content:space-between;font-size:0.9rem;"><span>${g.name}</span><span>${formatMoney(g.current)} / ${formatMoney(g.target)}</span></div>
+          <div class="progress-bar"><div class="fill" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join("") : '<p style="color:var(--text-muted);font-size:0.85rem;">No targets yet. <a href="goals.html">Create one</a></p>';
+    }
+
+    function doOwDeposit() {
+      const r = owealthDeposit(user.id, document.getElementById("owAmount").value);
+      const a = document.getElementById("owAlert");
+      a.className = r.success ? "alert alert-success show" : "alert alert-error show";
+      a.textContent = r.success ? "Deposited to OWealth." : r.message;
+      refresh();
+    }
+    function doOwWithdraw() {
+      const r = owealthWithdraw(user.id, document.getElementById("owAmount").value);
+      const a = document.getElementById("owAlert");
+      a.className = r.success ? "alert alert-success show" : "alert alert-error show";
+      a.textContent = r.success ? "Withdrawn to main balance." : r.message;
+      refresh();
+    }
+    function saveSpendSave() {
+      setSpendSave(user.id, document.getElementById("ssEnabled").checked, document.getElementById("ssPercent").value);
+      document.getElementById("ssAlert").className = "alert alert-success show";
+      document.getElementById("ssAlert").textContent = "Spend & Save updated.";
+      refresh();
+    }
+    function doFixed() {
+      const r = createFixedSavings(user.id, document.getElementById("fxAmount").value, document.getElementById("fxMonths").value);
+      const a = document.getElementById("fxAlert");
+      a.className = r.success ? "alert alert-success show" : "alert alert-error show";
+      a.textContent = r.success ? "Fixed savings created." : r.message;
+      refresh();
+    }
+    function copyCode() {
+      const c = document.getElementById("refCode").textContent;
+      navigator.clipboard.writeText(c).then(() => alert("Invite code copied: " + c));
+    }
+
+    refresh();
+  </script>
+  <style>
+    @media (max-width: 768px) { .sav-grid { grid-template-columns: 1fr !important; } }
+  </style>
+</body>
+</html>

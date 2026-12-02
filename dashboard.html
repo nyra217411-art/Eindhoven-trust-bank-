@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | Eindhoven Trust Bank</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="navContainer"></div>
+
+  <div class="dashboard">
+    <div class="dashboard-header">
+      <div>
+        <h1>Welcome back, <span id="userName">—</span></h1>
+        <p class="welcome">IBAN <span id="accountNumber" class="iban-display">—</span> · <span class="tier-badge" id="tierBadge">Basic</span></p>
+      </div>
+      <div>
+        <span class="status-dot online"></span> Session active
+      </div>
+    </div>
+
+    <div id="fraudAlert" class="fraud-alert">
+      <strong>⚠ Security Notice:</strong> <span id="fraudMessage"></span>
+      <a href="transactions.html" style="margin-left:1rem;font-weight:600;color:#856404;">Review →</a>
+    </div>
+
+    <div class="balance-cards">
+      <div class="balance-card primary">
+        <div class="label">Available Balance</div>
+        <div class="amount" id="balance">€0.00</div>
+        <div class="meta">Eindhoven Trust Bank</div>
+      </div>
+      <div class="balance-card">
+        <div class="label">Account Tier</div>
+        <div class="amount" style="font-size:1.4rem;" id="tierName">Basic</div>
+        <div class="meta" id="tierLimit">Daily limit: €5,000</div>
+      </div>
+      <div class="balance-card">
+        <div class="label">Biometric / 2FA</div>
+        <div class="amount" style="font-size:1.1rem;" id="securityStatus">—</div>
+        <div class="meta" id="securityMeta">—</div>
+      </div>
+    </div>
+
+    <div class="quick-actions">
+      <button class="btn btn-primary" onclick="openModal('transferModal')">↗ Transfer</button>
+      <button class="btn btn-secondary" onclick="openModal('depositModal')">↓ Deposit</button>
+      <a href="bills.html" class="btn btn-secondary">💡 Pay Bills</a>
+      <a href="loans.html" class="btn btn-secondary">💰 Loans</a>
+      <a href="card.html" class="btn btn-secondary">💳 Card</a>
+      <a href="savings.html" class="btn btn-secondary">💰 Save / OWealth</a>
+      <a href="goals.html" class="btn btn-secondary">🎯 Targets</a>
+      <a href="nl-payments.html" class="btn btn-secondary">Payments (NL style)</a>
+      <a href="bills.html" class="btn btn-secondary">📋 Pay Bills</a>
+      <a href="fx.html" class="btn btn-secondary">💱 FX / Interbank</a>
+      <a href="tools.html" class="btn btn-secondary">🛠 Tools</a>
+      <a href="services.html" class="btn btn-secondary">📦 Services</a>
+      <a href="security.html" class="btn btn-secondary">🛡 Security</a>
+      <a href="profile.html" class="btn btn-secondary">⚙ Profile</a>
+    </div>
+
+    <div class="section-card">
+      <h2>Recent Transactions</h2>
+      <div style="overflow-x:auto;">
+        <table class="tx-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Description</th>
+              <th>Category</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="txBody">
+            <tr><td colspan="5" class="text-center">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:1rem;">
+        <a href="transactions.html" class="btn btn-secondary btn-sm">View Full History</a>
+        <button class="btn btn-secondary btn-sm" onclick="exportTransactionsCSV(user.id)">Export CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="transferModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('transferModal')">×</button>
+      <h2>Transfer Money</h2>
+      <div id="transferAlert" class="alert"></div>
+      <form id="transferForm">
+        <div class="form-group">
+          <label>Recipient Account Number</label>
+          <input type="text" id="toAccount" required placeholder="NL... or select beneficiary">
+        </div>
+        <div class="form-group" id="benSelectWrap" style="display:none;">
+          <label>Or choose saved beneficiary</label>
+          <select id="benSelect"><option value="">— Select —</option></select>
+        </div>
+        <div class="form-group">
+          <label>Amount (€)</label>
+          <input type="number" id="transferAmount" required min="0.01" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>Description (optional)</label>
+          <input type="text" id="transferDesc">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Send Transfer</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="depositModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('depositModal')">×</button>
+      <h2>Deposit Funds</h2>
+      <div id="depositAlert" class="alert"></div>
+      <form id="depositForm">
+        <div class="form-group">
+          <label>Amount (€)</label>
+          <input type="number" id="depositAmount" required min="0.01" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <input type="text" id="depositDesc" value="Cash / Card deposit">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Deposit</button>
+      </form>
+    </div>
+  </div>
+
+  
+  <!-- Biometric Confirm Modal for large transfers -->
+  <div class="modal-overlay" id="bioConfirmModal">
+    <div class="modal">
+      <button class="modal-close" onclick="document.getElementById('bioConfirmModal').classList.remove('show')">×</button>
+      <h2>Biometric Verification Required</h2>
+      <p style="color:var(--text-muted);margin-bottom:1rem;">This transfer is large and requires biometric confirmation to proceed.</p>
+      <div class="biometric-box">
+        <div class="fingerprint">👆</div>
+        <p id="bioTransferPrompt">Place your finger on the sensor<br>or look at the camera</p>
+      </div>
+      <button class="btn btn-primary" style="width:100%;" id="bioTransferConfirm">Confirm biometric scan & Send</button>
+      <button class="btn btn-secondary" style="width:100%;margin-top:0.5rem;" onclick="document.getElementById('bioConfirmModal').classList.remove('show')">Cancel Transfer</button>
+    </div>
+  </div>
+
+  <footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <h4>Eindhoven Trust Bank</h4>
+      <p>Stratumseind 1<br>5611 EU Eindhoven<br>Netherlands</p>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <p>+31 40 123 4567<br>support@eindhoventrustbank.nl<br>Fraud line: +31 40 999 0000</p>
+    </div>
+    <div>
+      <h4>Security</h4>
+      <p>Never share your password or PIN.<br>Always log out after your session.</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    © 2026 Eindhoven Trust Bank. All rights reserved.
+  </div>
+</footer>
+
+  <script src="js/core.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    const user = requireAuth();
+    document.getElementById("navContainer").innerHTML = renderNav("dashboard");
+
+    document.getElementById("userName").textContent = user.firstName;
+    document.getElementById("accountNumber").textContent = user.accountNumber;
+    document.getElementById("balance").textContent = user.hideBalance ? "••••••" : formatMoney(user.balance);
+    if (user.accountNickname) { const w=document.querySelector(".welcome"); if(w) w.insertAdjacentHTML("beforeend", " · "+user.accountNickname); }
+
+    const tier = TIERS[user.tier] || TIERS.basic;
+    document.getElementById("tierName").textContent = tier.name;
+    document.getElementById("tierBadge").textContent = tier.name;
+    document.getElementById("tierLimit").textContent = "Daily limit: " + formatMoney(tier.limit);
+
+    let sec = [];
+    if (user.biometricVerified) sec.push("Biometric ✓");
+    if (user.twoFAEnabled) sec.push("2FA ✓");
+    document.getElementById("securityStatus").textContent = sec.length ? sec.join(" · ") : "Basic";
+    document.getElementById("securityMeta").textContent = sec.length ? "Protected" : "Enable extra security in Profile";
+
+    const alerts = getAlerts(user.id).filter(a => !a.read);
+    if (alerts.length > 0) {
+      document.getElementById("fraudAlert").classList.add("show");
+      document.getElementById("fraudMessage").textContent = alerts[0].message;
+    }
+
+    function renderTransactions() {
+      const txs = getTransactions(user.id).slice(0, 8);
+      const tbody = document.getElementById("txBody");
+      if (txs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center">No transactions yet</td></tr>';
+        return;
+      }
+      tbody.innerHTML = txs.map(tx => `
+        <tr>
+          <td>${formatDate(tx.date)}</td>
+          <td>${tx.description}${tx.flagged ? ' <span class="badge badge-warning">Flagged</span>' : ''}</td>
+          <td>${tx.category || '—'}</td>
+          <td class="tx-amount ${tx.type}">${tx.type === 'credit' ? '+' : '−'}${formatMoney(tx.amount)}</td>
+          <td><span class="badge ${tx.flagged ? 'badge-warning' : 'badge-success'}">${tx.flagged ? 'Review' : 'Completed'}</span></td>
+        </tr>
+      `).join('');
+    }
+    renderTransactions();
+
+    const bens = getBeneficiaries(user.id);
+    if (bens.length > 0) {
+      document.getElementById("benSelectWrap").style.display = "block";
+      const sel = document.getElementById("benSelect");
+      bens.forEach(b => {
+        const opt = document.createElement("option");
+        opt.value = b.accountNumber;
+        opt.textContent = b.nickname + " (" + b.accountNumber + ")";
+        sel.appendChild(opt);
+      });
+      sel.addEventListener("change", function() {
+        if (this.value) document.getElementById("toAccount").value = this.value;
+      });
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("show"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("show"); }
+
+    let pendingTransfer = null;
+
+    document.getElementById("transferForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const toAcc = document.getElementById("toAccount").value.trim();
+      const amount = document.getElementById("transferAmount").value;
+      const desc = document.getElementById("transferDesc").value;
+      const result = transfer(user.id, toAcc, amount, desc);
+      const alertEl = document.getElementById("transferAlert");
+
+      if (result.requiresBiometric) {
+        pendingTransfer = { toAcc, amount, desc };
+        closeModal("transferModal");
+        if (typeof renderRecentTx === "function") renderRecentTx();
+        document.getElementById("bioConfirmModal").classList.add("show");
+        return;
+      }
+
+      if (result.success) {
+        alertEl.className = "alert alert-success show";
+        alertEl.textContent = result.message;
+        user = getCurrentUser();
+        document.getElementById("balance").textContent = user.hideBalance ? "••••••" : formatMoney(user.balance);
+        renderTransactions();
+        setTimeout(() => { closeModal("transferModal");
+        if (typeof renderRecentTx === "function") renderRecentTx(); alertEl.className = "alert"; this.reset(); }, 1500);
+      } else {
+        alertEl.className = "alert alert-error show";
+        alertEl.textContent = result.message;
+      }
+    });
+
+    document.getElementById("bioTransferConfirm").addEventListener("click", function() {
+      if (!pendingTransfer) return;
+      const prompt = document.getElementById("bioTransferPrompt");
+      prompt.textContent = "Scanning...";
+      this.disabled = true;
+      setTimeout(() => {
+        const result = transfer(user.id, pendingTransfer.toAcc, pendingTransfer.amount, pendingTransfer.desc, { biometricConfirmed: true });
+        prompt.textContent = result.success ? "Verified – Transfer sent ✓" : (result.message || "Failed");
+        if (result.success) {
+          user = getCurrentUser();
+        document.getElementById("balance").textContent = user.hideBalance ? "••••••" : formatMoney(user.balance);
+          renderTransactions();
+        }
+        setTimeout(() => {
+          document.getElementById("bioConfirmModal").classList.remove("show");
+          this.disabled = false;
+          prompt.innerHTML = "Place your finger on the sensor<br>or look at the camera";
+          pendingTransfer = null;
+        }, 1200);
+      }, 1400);
+    });
+
+    document.getElementById("depositForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const result = deposit(user.id, document.getElementById("depositAmount").value, document.getElementById("depositDesc").value);
+      const alertEl = document.getElementById("depositAlert");
+      if (result.success) {
+        alertEl.className = "alert alert-success show";
+        alertEl.textContent = "Deposit successful!";
+        user = getCurrentUser();
+        document.getElementById("balance").textContent = user.hideBalance ? "••••••" : formatMoney(user.balance);
+        renderTransactions();
+        setTimeout(() => { closeModal("depositModal"); alertEl.className = "alert"; this.reset(); }, 1200);
+      } else {
+        alertEl.className = "alert alert-error show";
+        alertEl.textContent = result.message;
+      }
+    });
+  </script>
+</body>
+</html>

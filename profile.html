@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile & Settings | Eindhoven Trust Bank</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="navContainer"></div>
+
+  <div class="dashboard">
+    <div class="dashboard-header">
+      <div>
+        <h1>Account Settings</h1>
+        <p class="welcome">Manage your personal details, security and account tier</p>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.5rem;">
+
+      <!-- Personal Info -->
+      <div class="section-card">
+        <h2>👤 Personal Information</h2>
+        <div id="updateAlert" class="alert"></div>
+        <form id="updateForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label>First Name</label>
+              <input type="text" id="firstName" required>
+            </div>
+            <div class="form-group">
+              <label>Last Name</label>
+              <input type="text" id="lastName" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email (read-only)</label>
+            <input type="email" id="email" readonly style="background:#f0f0f0;">
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="tel" id="phone" required>
+          </div>
+          <div class="form-group">
+            <label>Address</label>
+            <input type="text" id="address">
+          </div>
+          <div class="form-group">
+            <label>City</label>
+            <input type="text" id="city">
+          </div>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </form>
+      </div>
+
+      <!-- Change Password -->
+      <div class="section-card">
+        <h2>🔑 Change Password</h2>
+        <div id="pwAlert" class="alert"></div>
+        <form id="passwordForm">
+          <div class="form-group">
+            <label>Current Password</label>
+            <input type="password" id="currentPassword" required>
+          </div>
+          <div class="form-group">
+            <label>New Password</label>
+            <input type="password" id="newPassword" required minlength="8">
+          </div>
+          <div class="form-group">
+            <label>Confirm New Password</label>
+            <input type="password" id="confirmNewPassword" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Update Password</button>
+        </form>
+      </div>
+
+      <!-- Biometric Verification -->
+      <div class="section-card">
+        <h2>🔐 Biometric profile</h2>
+        <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:1rem;">
+          Biometric profile — enable fingerprint and/or face recognition for login.
+        </p>
+        <div id="bioStatusBox"></div>
+        <div id="bioAlert" class="alert"></div>
+        <div id="bioActions"></div>
+      </div>
+
+      <!-- Account Upgrade -->
+      <div class="section-card">
+        <h2>⬆️ Upgrade Account</h2>
+        <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:1rem;">
+          Higher tiers unlock larger transfer limits and priority support.
+        </p>
+        <div id="tierAlert" class="alert"></div>
+        <div id="tierCards"></div>
+      </div>
+
+    </div>
+  
+      <!-- 2FA -->
+      <div class="section-card">
+        <h2>🔒 Two-Factor Authentication (2FA)</h2>
+        <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:1rem;">
+          When enabled, logging in requires your password plus a 6-digit authentication code.
+        </p>
+        <div id="twoFABox"></div>
+        <div id="twoFAAlert" class="alert"></div>
+      </div>
+
+    </div>
+
+  
+      
+      <div class="section-card">
+        <h2>Account privacy &amp; settings</h2>
+        <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:1rem;">
+          Manage privacy preferences. If your account has difficulties — frozen access, suspected hack, blocked payments, or login problems — <strong>contact your bank</strong> using the form below or Support.
+        </p>
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:0.8rem;">
+          <input type="checkbox" id="profHideBal"> Hide balance on dashboard
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:0.8rem;">
+          <input type="checkbox" id="profAlerts"> Debit &amp; credit alerts
+        </label>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="savePrivacySettings()">Save privacy settings</button>
+        <div id="privacyAlert" class="alert" style="margin-top:0.8rem;"></div>
+
+        <hr style="margin:1.2rem 0;border:none;border-top:1px solid var(--border);">
+
+        <h3 style="font-size:1.05rem;margin-bottom:0.5rem;">Contact the bank about account issues</h3>
+        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.8rem;">
+          Reach out to Eindhoven Trust Bank if your account is frozen, compromised, or you cannot complete transactions.
+          Fraud line: <strong>+31 40 999 0000</strong>
+        </p>
+        <div id="profEmAlert" class="alert"></div>
+        <form id="profEmForm">
+          <div class="form-group">
+            <label>Issue type</label>
+            <select id="profEmIssue"></select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="profEmEmail" required>
+            </div>
+            <div class="form-group">
+              <label>Phone</label>
+              <input type="tel" id="profEmPhone">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Message</label>
+            <textarea id="profEmMsg" rows="3" required placeholder="Describe the problem"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Contact the bank</button>
+          <a href="support.html" class="btn btn-secondary" style="margin-left:0.4rem;">Open full Support</a>
+        </form>
+      </div>
+
+      <div class="section-card">
+        <h2>💳 Payment rails & alerts</h2>
+        <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:1rem;">
+          Your account is registered on the bank’s three-rail payment system. Debit and credit alerts are sent on every movement.
+        </p>
+        <div id="railsBox"></div>
+        <div style="margin-top:1rem;">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="checkbox" id="alertsToggle"> Enable debit & credit alerts
+          </label>
+        </div>
+        <h3 style="margin-top:1.2rem;font-size:1rem;">Recent money alerts</h3>
+        <div id="moneyAlerts" style="max-height:200px;overflow-y:auto;font-size:0.85rem;"></div>
+      </div>
+
+  <!-- Biometric Modal -->
+  <div class="modal-overlay" id="bioModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('bioModal')">×</button>
+      <h2>Biometric Verification</h2>
+      <div class="biometric-box">
+        <div class="fingerprint">👆</div>
+        <p id="bioPrompt">Place your finger on the sensor<br>or look at the camera</p>
+        <p style="font-size:0.85rem;color:var(--text-muted);margin-top:0.8rem;">Biometric verification</p>
+      </div>
+      <button class="btn btn-primary" style="width:100%;" id="bioConfirmBtn">Confirm biometric scan</button>
+    </div>
+  </div>
+
+  <footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <h4>Eindhoven Trust Bank</h4>
+      <p>Stratumseind 1<br>5611 EU Eindhoven<br>Netherlands</p>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <p>+31 40 123 4567<br>support@eindhoventrustbank.nl<br>Fraud line: +31 40 999 0000</p>
+    </div>
+    <div>
+      <h4>Security</h4>
+      <p>Never share your password or PIN.<br>Always log out after your session.</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    © 2026 Eindhoven Trust Bank. All rights reserved.
+  </div>
+</footer>
+
+  <script src="js/core.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    let user = requireAuth();
+    document.getElementById("navContainer").innerHTML = renderNav("profile");
+    if (!user) throw new Error("Not authenticated");
+
+    // Fill personal form
+    document.getElementById("firstName").value = user.firstName;
+    document.getElementById("lastName").value = user.lastName;
+    document.getElementById("email").value = user.email;
+    document.getElementById("phone").value = user.phone;
+    document.getElementById("address").value = user.address || "";
+    document.getElementById("city").value = user.city || "";
+
+    // Update personal info
+    document.getElementById("updateForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const result = updateUser(user.id, {
+        firstName: document.getElementById("firstName").value.trim(),
+        lastName: document.getElementById("lastName").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        address: document.getElementById("address").value.trim(),
+        city: document.getElementById("city").value.trim()
+      });
+      const alertEl = document.getElementById("updateAlert");
+      if (result.success) {
+        user = result.user;
+        alertEl.className = "alert alert-success show";
+        alertEl.textContent = "Profile updated successfully.";
+      } else {
+        alertEl.className = "alert alert-error show";
+        alertEl.textContent = result.message;
+      }
+    });
+
+    // Change password
+    document.getElementById("passwordForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const alertEl = document.getElementById("pwAlert");
+      const newPw = document.getElementById("newPassword").value;
+      const confirm = document.getElementById("confirmNewPassword").value;
+      if (newPw !== confirm) {
+        alertEl.className = "alert alert-error show";
+        alertEl.textContent = "New passwords do not match.";
+        return;
+      }
+      const result = changePassword(user.id, document.getElementById("currentPassword").value, newPw);
+      if (result.success) {
+        alertEl.className = "alert alert-success show";
+        alertEl.textContent = result.message;
+        document.getElementById("passwordForm").reset();
+      } else {
+        alertEl.className = "alert alert-error show";
+        alertEl.textContent = result.message;
+      }
+    });
+
+    // Biometric profile UI
+    function renderBio() {
+      user = getCurrentUser();
+      const box = document.getElementById("bioBox");
+      const actions = document.getElementById("bioActions");
+      if (!box) return;
+      const prof = getBiometricProfile(user.id);
+      box.innerHTML = `
+        <p style="margin-bottom:0.8rem;font-size:0.9rem;color:var(--text-muted);">Register fingerprint and/or face for login and high-value confirmations.</p>
+        <div style="display:grid;gap:0.6rem;">
+          <label style="display:flex;align-items:center;justify-content:space-between;border:1px solid var(--border);border-radius:10px;padding:0.75rem;">
+            <span>👆 Fingerprint login <span class="badge ${prof.fingerprint?'badge-success':'badge-warning'}">${prof.fingerprint?'On':'Off'}</span></span>
+            <input type="checkbox" id="bioFingerToggle" ${prof.fingerprint?'checked':''}>
+          </label>
+          <label style="display:flex;align-items:center;justify-content:space-between;border:1px solid var(--border);border-radius:10px;padding:0.75rem;">
+            <span>🙂 Face login <span class="badge ${prof.face?'badge-success':'badge-warning'}">${prof.face?'On':'Off'}</span></span>
+            <input type="checkbox" id="bioFaceToggle" ${prof.face?'checked':''}>
+          </label>
+        </div>`;
+      actions.innerHTML = `<button class="btn btn-primary btn-sm mt-2" onclick="saveBioProfile()">Save biometric profile</button>
+        <button class="btn btn-secondary btn-sm mt-2" onclick="document.getElementById('bioModal').classList.add('show')">Test scan</button>`;
+      document.getElementById("bioFingerToggle").onchange = null;
+    }
+    function saveBioProfile() {
+      const fingerprint = document.getElementById("bioFingerToggle").checked;
+      const face = document.getElementById("bioFaceToggle").checked;
+      setBiometricProfile(user.id, { fingerprint, face });
+      user = getCurrentUser();
+      const a = document.getElementById("bioAlert");
+      if (a) { a.className = "alert alert-success show"; a.textContent = "Biometric profile saved. Fingerprint: " + (fingerprint?"On":"Off") + " · Face: " + (face?"On":"Off"); }
+      renderBio();
+    }
+    function enableBio() {
+      setBiometricProfile(user.id, { fingerprint: true, face: true });
+      document.getElementById("bioModal").classList.add("show");
+      renderBio();
+    }
+    function disableBio() {
+      if (confirm("Disable all biometric login methods?")) {
+        setBiometricProfile(user.id, { fingerprint: false, face: false });
+        renderBio();
+      }
+    }
+
+    function openBioModal() {
+      document.getElementById("bioModal").classList.add("show");
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("show");
+    }
+
+    document.getElementById("bioConfirmBtn").addEventListener("click", function() {
+      const prompt = document.getElementById("bioPrompt");
+      prompt.textContent = "Scanning...";
+      this.disabled = true;
+      setTimeout(() => {
+        updateUser(user.id, { biometricVerified: true });
+        prompt.textContent = "Verification successful ✓";
+        setTimeout(() => {
+          closeModal("bioModal");
+          this.disabled = false;
+          prompt.innerHTML = "Place your finger on the sensor<br>or look at the camera";
+          renderBio();
+          document.getElementById("bioAlert").className = "alert alert-success show";
+          document.getElementById("bioAlert").textContent = "Biometric verification completed successfully.";
+        }, 800);
+      }, 1500);
+    });
+
+    // Tier upgrade
+    function renderTiers() {
+      user = getCurrentUser();
+      const container = document.getElementById("tierCards");
+      const order = ["basic", "standard", "premium", "elite"];
+      container.innerHTML = order.map(key => {
+        const t = TIERS[key];
+        const isCurrent = user.tier === key;
+        return `
+          <div style="border:2px solid ${isCurrent ? 'var(--accent)' : 'var(--border)'};border-radius:10px;padding:1rem;margin-bottom:0.8rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <strong style="color:${t.color};">${t.name}</strong>
+                ${isCurrent ? '<span class="badge badge-success" style="margin-left:8px;">Current</span>' : ''}
+                <div style="font-size:0.85rem;color:var(--text-muted);margin-top:0.3rem;">
+                  Daily limit: ${formatMoney(t.limit)} · Fee: ${t.fee === 0 ? 'Free' : formatMoney(t.fee) + '/mo'}
+                </div>
+              </div>
+              ${!isCurrent ? `<button class="btn btn-primary btn-sm" onclick="upgradeTo('${key}')">Upgrade</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+    renderTiers();
+
+    function upgradeTo(tierKey) {
+      const t = TIERS[tierKey];
+      if (!confirm(`Upgrade to ${t.name} tier?\nDaily limit will become ${formatMoney(t.limit)}.\nMonthly fee: ${t.fee === 0 ? 'Free' : formatMoney(t.fee)}`)) return;
+
+      const result = updateUser(user.id, { tier: tierKey });
+      const alertEl = document.getElementById("tierAlert");
+      if (result.success) {
+        // Optional: charge the fee as a transaction
+        if (t.fee > 0) {
+          const u = getCurrentUser();
+          if (u.balance >= t.fee) {
+            updateUser(u.id, { balance: Math.round((u.balance - t.fee) * 100) / 100 });
+            addTransaction({
+              userId: u.id,
+              type: "debit",
+              amount: t.fee,
+              description: `Account upgrade fee – ${t.name} tier`,
+              category: "Fees",
+              counterparty: "ETB System"
+            });
+          }
+        }
+        alertEl.className = "alert alert-success show";
+        alertEl.textContent = `Successfully upgraded to ${t.name} tier!`;
+        renderTiers();
+      } else {
+        alertEl.className = "alert alert-error show";
+        alertEl.textContent = result.message;
+      }
+    }
+
+    // 2FA UI
+    function render2FA() {
+      user = getCurrentUser();
+      const box = document.getElementById("twoFABox");
+      if (!box) return;
+      if (user.twoFAEnabled) {
+        box.innerHTML = `<p><span class="status-dot verified"></span> <strong>Two-factor authentication is on</strong></p>
+          <p style="font-size:0.85rem;color:var(--text-muted);margin-top:0.3rem;">Your login verification code: <code style="font-size:1.1rem;letter-spacing:2px;">${user.twoFASecret}</code></p>
+          <p style="font-size:0.8rem;color:var(--text-muted);">Use this code when signing in. Keep it private.</p>
+          <button class="btn btn-secondary btn-sm mt-2" onclick="doRegen2FA()">Generate new code</button>
+          <button class="btn btn-danger btn-sm mt-2" onclick="doDisable2FA()">Disable 2FA</button>`;
+      } else {
+        box.innerHTML = `<p style="color:var(--text-muted);">2FA is not enabled.</p>
+          <button class="btn btn-primary mt-2" onclick="doEnable2FA()">Enable 2FA</button>`;
+      }
+    }
+    function doEnable2FA() {
+      const code = enable2FA(user.id);
+      document.getElementById("twoFAAlert").className = "alert alert-success show";
+      document.getElementById("twoFAAlert").textContent = "2FA enabled. Your verification code is: " + code;
+      render2FA();
+    }
+    function doDisable2FA() {
+      if (confirm("Disable two-factor authentication?")) {
+        disable2FA(user.id);
+        document.getElementById("twoFAAlert").className = "alert alert-success show";
+        document.getElementById("twoFAAlert").textContent = "2FA has been disabled.";
+        render2FA();
+      }
+    }
+    render2FA();
+
+
+    // Payment rails + alerts UI
+    (function(){
+      ensureAccountRails(user.id);
+      user = getCurrentUser();
+      const box = document.getElementById("railsBox");
+      if (box && user.rails) {
+        box.innerHTML = Object.keys(PAYMENT_RAILS).map(id => {
+          const rail = PAYMENT_RAILS[id];
+          const st = user.rails[id] || { enrolled: false };
+          return `<div style="border:1px solid var(--border);border-radius:8px;padding:0.7rem;margin-bottom:0.5rem;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <strong>${rail.name}</strong>
+              <div style="font-size:0.8rem;color:var(--text-muted);">${rail.description} · ${rail.settlement}</div>
+            </div>
+            <span class="badge ${st.enrolled ? "badge-success" : "badge-warning"}">${st.enrolled ? "Enrolled" : "Off"}</span>
+          </div>`;
+        }).join("");
+      }
+      const tog = document.getElementById("alertsToggle");
+      if (tog) {
+        tog.checked = user.alertsEnabled !== false;
+        tog.addEventListener("change", function() {
+          setAlertPreference(user.id, this.checked);
+        });
+      }
+      const ma = document.getElementById("moneyAlerts");
+      if (ma) {
+        const list = getMoneyAlerts(user.id).slice(0, 12);
+        ma.innerHTML = list.length ? list.map(a =>
+          `<div style="padding:0.45rem 0;border-bottom:1px solid var(--border);">
+            <strong style="color:${a.direction==="credit"?"var(--success)":"var(--danger)"}">${a.direction.toUpperCase()}</strong>
+            ${formatMoney(a.amount)} · ${a.detail || ""}
+            <div style="color:var(--text-muted);font-size:0.75rem;">${formatDate(a.date)}</div>
+          </div>`
+        ).join("") : '<p style="color:var(--text-muted);">No alerts yet.</p>';
+      }
+    })();
+
+
+    // Privacy & contact bank
+    (function(){
+      const u = getCurrentUser();
+      const hide = document.getElementById("profHideBal");
+      const alerts = document.getElementById("profAlerts");
+      if (hide) hide.checked = !!u.hideBalance;
+      if (alerts) alerts.checked = u.alertsEnabled !== false;
+      window.savePrivacySettings = function() {
+        if (hide) setHideBalance(u.id, hide.checked);
+        if (alerts) setAlertPreference(u.id, alerts.checked);
+        const a = document.getElementById("privacyAlert");
+        if (a) { a.className = "alert alert-success show"; a.textContent = "Privacy settings saved."; }
+      };
+      const issueSel = document.getElementById("profEmIssue");
+      if (issueSel && typeof EMERGENCY_ISSUES !== "undefined") {
+        issueSel.innerHTML = EMERGENCY_ISSUES.map(i => `<option value="${i.id}">${i.label}</option>`).join("");
+      }
+      const emEmail = document.getElementById("profEmEmail");
+      const emPhone = document.getElementById("profEmPhone");
+      if (emEmail) emEmail.value = u.email || "";
+      if (emPhone) emPhone.value = u.phone || "";
+      const form = document.getElementById("profEmForm");
+      if (form) form.addEventListener("submit", function(e) {
+        e.preventDefault();
+        const r = submitEmergencyHelp({
+          issueType: document.getElementById("profEmIssue").value,
+          email: document.getElementById("profEmEmail").value,
+          phone: document.getElementById("profEmPhone").value,
+          message: document.getElementById("profEmMsg").value
+        });
+        const a = document.getElementById("profEmAlert");
+        a.className = r.success ? "alert alert-success show" : "alert alert-error show";
+        a.textContent = r.message;
+      });
+    })();
+
+  </script>
+</body>
+</html>

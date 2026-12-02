@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Security Centre | Eindhoven Trust Bank</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="navContainer"></div>
+  <div class="dashboard">
+    <div class="dashboard-header">
+      <div>
+        <h1>Security Centre</h1>
+        <p class="welcome">Core banking security protocols · SCA · Session · Fraud · Encryption</p>
+      </div>
+    </div>
+
+    <div class="balance-cards">
+      <div class="balance-card primary">
+        <div class="label">Account protection</div>
+        <div class="amount" style="font-size:1.4rem;" id="protLevel">—</div>
+        <div class="meta" id="protMeta">—</div>
+      </div>
+      <div class="balance-card">
+        <div class="label">MFA status</div>
+        <div class="amount" style="font-size:1.3rem;" id="mfaStatus">—</div>
+        <div class="meta">2FA / biometric</div>
+      </div>
+      <div class="balance-card">
+        <div class="label">Money alerts</div>
+        <div class="amount" style="font-size:1.3rem;" id="alertStatus">—</div>
+        <div class="meta">Debit & credit notifications</div>
+      </div>
+      <div class="balance-card">
+        <div class="label">Session</div>
+        <div class="amount" style="font-size:1.1rem;" id="sessStatus">Active</div>
+        <div class="meta">Idle timeout 15 minutes</div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2>Active security protocols</h2>
+      <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:1rem;">
+        Controls applied across internet banking, payments and account access.
+      </p>
+      <div style="overflow-x:auto;">
+        <table class="tx-table">
+          <thead>
+            <tr>
+              <th>Protocol</th>
+              <th>Layer</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="protoBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    
+    <div class="section-card">
+      <h2>Blockchain integrity security</h2>
+      <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:1rem;">
+        Transaction events are anchored to an append-only hash chain. Each block references the previous hash so tampering breaks verification.
+      </p>
+      <div class="balance-cards" style="margin-bottom:1rem;">
+        <div class="balance-card">
+          <div class="label">Ledger status</div>
+          <div class="amount" style="font-size:1.2rem;" id="bcStatus">—</div>
+          <div class="meta" id="bcMsg">—</div>
+        </div>
+        <div class="balance-card">
+          <div class="label">Anchored blocks</div>
+          <div class="amount" style="font-size:1.4rem;" id="bcBlocks">0</div>
+          <div class="meta" id="bcAlgo">SHA-256 style digest chain</div>
+        </div>
+        <div class="balance-card">
+          <div class="label">Chain head</div>
+          <div class="amount" style="font-size:0.85rem;word-break:break-all;" id="bcHead">—</div>
+          <div class="meta">Latest block hash</div>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="runLedgerVerify()">Verify chain integrity</button>
+      <div style="overflow-x:auto;margin-top:1rem;">
+        <table class="tx-table">
+          <thead>
+            <tr><th>#</th><th>Time</th><th>Type</th><th>Reference</th><th>Prev hash</th><th>Hash</th></tr>
+          </thead>
+          <tbody id="bcBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;" class="sec-grid">
+      <div class="section-card">
+        <h2>Strong Customer Authentication (SCA)</h2>
+        <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:0.8rem;">
+          Sensitive payments require confirmation using your transaction PIN, one-time code, or biometric verification.
+        </p>
+        <ul style="font-size:0.9rem;color:var(--text-muted);line-height:1.8;padding-left:1.2rem;">
+          <li>High-value transfers trigger step-up authentication</li>
+          <li>Transaction PIN verification when configured</li>
+          <li>Optional biometric confirmation</li>
+          <li>2FA code when enabled on the account</li>
+        </ul>
+        <div style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <a href="profile.html" class="btn btn-primary btn-sm">Manage MFA / biometric</a>
+          <a href="tools.html" class="btn btn-secondary btn-sm">Set transaction PIN</a>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h2>Fraud & monitoring</h2>
+        <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:0.8rem;">
+          Every payment is scored in real time. Unusual activity can be flagged, held, or terminated.
+        </p>
+        <ul style="font-size:0.9rem;color:var(--text-muted);line-height:1.8;padding-left:1.2rem;">
+          <li>Velocity and amount checks</li>
+          <li>Night-time and tier-limit controls</li>
+          <li>Automatic risk scoring</li>
+          <li>Admin terminate / reverse capability</li>
+        </ul>
+        <a href="transactions.html" class="btn btn-secondary btn-sm" style="margin-top:1rem;">View transactions</a>
+      </div>
+
+      <div class="section-card">
+        <h2>Session & transport</h2>
+        <p style="font-size:0.9rem;color:var(--text-muted);">
+          Sessions are protected in transit. Sensitive operations re-validate the user before funds move.
+          Payment rails (Instant, SEPA, SWIFT) apply network-level controls for domestic and cross-border payments.
+        </p>
+        <div class="secure-badge" style="margin-top:0.8rem;">TLS · Session control · Rail security</div>
+      </div>
+
+      <div class="section-card">
+        <h2>Security events</h2>
+        <div id="secEvents" style="max-height:240px;overflow-y:auto;font-size:0.85rem;"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-bottom" style="border:none;">
+      © 2026 Eindhoven Trust Bank N.V. · Security Centre · BIC ETBUNL2A
+    </div>
+  </footer>
+
+  <script src="js/core.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    const user = requireAuth();
+    document.getElementById("navContainer").innerHTML = renderNav("security");
+    touchSession(user.id);
+
+    const idle = checkSessionTimeout(15);
+    if (!idle.ok) {
+      alert(idle.message);
+      logout();
+    }
+
+    const centre = getSecurityCentre(user.id);
+    document.getElementById("protLevel").textContent = centre.score.account === "protected" ? "Protected" : "Restricted";
+    document.getElementById("protMeta").textContent = "Internet banking channel";
+    document.getElementById("mfaStatus").textContent = centre.score.mfa === "strong" ? "Strong" : "Standard";
+    document.getElementById("alertStatus").textContent = centre.score.alerts === "on" ? "Enabled" : "Off";
+    document.getElementById("sessStatus").textContent = idle.ok ? "Active" : "Expired";
+
+    document.getElementById("protoBody").innerHTML = centre.protocols.map(p => `
+      <tr>
+        <td><strong>${p.name}</strong></td>
+        <td>${p.layer}</td>
+        <td><span class="badge ${p.status === 'active' ? 'badge-success' : 'badge-warning'}">${p.status}</span></td>
+      </tr>
+    `).join("");
+
+    const events = getSecurityEvents(user.id).slice(0, 15);
+    document.getElementById("secEvents").innerHTML = events.length
+      ? events.map(e => `<div style="padding:0.45rem 0;border-bottom:1px solid var(--border);">
+          <strong>${e.event}</strong> — ${e.detail || ""}
+          <div style="color:var(--text-muted);font-size:0.75rem;">${formatDate(e.date)}</div>
+        </div>`).join("")
+      : '<p style="color:var(--text-muted);">No recent security events.</p>';
+
+    // Keep session fresh while page open
+
+    function renderBlockchain() {
+      const st = getLedgerStatus();
+      document.getElementById("bcStatus").innerHTML = st.valid
+        ? '<span class="badge badge-success">Valid</span>'
+        : '<span class="badge badge-danger">Invalid</span>';
+      document.getElementById("bcMsg").textContent = st.message;
+      document.getElementById("bcBlocks").textContent = st.blocks || 0;
+      document.getElementById("bcHead").textContent = st.head || (st.lastBlocks[0] && st.lastBlocks[0].hash) || "—";
+      document.getElementById("bcBody").innerHTML = (st.lastBlocks || []).map(b => `
+        <tr>
+          <td>${b.index}</td>
+          <td>${formatDate(b.timestamp)}</td>
+          <td>${(b.payload && b.payload.type) || "—"}</td>
+          <td style="font-family:monospace;font-size:0.75rem;">${(b.payload && b.payload.txId) || "—"}</td>
+          <td style="font-family:monospace;font-size:0.7rem;">${(b.prevHash || "").slice(0, 12)}…</td>
+          <td style="font-family:monospace;font-size:0.7rem;">${(b.hash || "").slice(0, 12)}…</td>
+        </tr>
+      `).join("") || '<tr><td colspan="6">No blocks yet — perform a transaction to anchor the ledger.</td></tr>';
+    }
+    function runLedgerVerify() {
+      const r = verifyLedgerChain();
+      alert(r.message + (r.blocks != null ? "\nBlocks: " + r.blocks : ""));
+      renderBlockchain();
+    }
+    renderBlockchain();
+
+    setInterval(function() { touchSession(user.id); }, 60000);
+  </script>
+  <style>
+    @media (max-width: 768px) { .sec-grid { grid-template-columns: 1fr !important; } }
+  </style>
+</body>
+</html>

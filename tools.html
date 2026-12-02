@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tools | Eindhoven Trust Bank</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="navContainer"></div>
+  <div class="dashboard">
+    <div class="section-card">
+      <h2>Confirm payee</h2>
+      <p style="font-size:0.85rem;color:var(--text-muted);">Verify beneficiary name against account number before sending money.</p>
+      <div id="payeeResult" class="alert"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Account / IBAN</label><input id="payeeAccount" placeholder="NL.."></div>
+        <div class="form-group"><label>Beneficiary name</label><input id="payeeName" placeholder="Full name"></div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="checkPayee()">Confirm payee</button>
+    </div>
+
+    <div class="dashboard-header">
+      <div>
+        Banking Tools</h1>
+        <p class="welcome">Transfers, top-up, BTC, limits, PIN, standing orders & more</p>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;" class="tools-grid">
+
+      <!-- Enhanced Transfer -->
+      <div class="section-card">
+        <h2>↗ Local / International Transfer</h2>
+        <div id="txAlert" class="alert"></div>
+        <form id="enhTransferForm">
+          <div class="form-group">
+            <label>To Account Number</label>
+            <input type="text" id="enhTo" required placeholder="NL... or international IBAN">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Amount (€)</label>
+              <input type="number" id="enhAmount" required min="0.01" step="0.01">
+            </div>
+            <div class="form-group">
+              <label>Scope</label>
+              <select id="enhScope">
+                <option value="local">Local (Netherlands)</option>
+                <option value="international">International</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Method / Type</label>
+            <select id="enhMethod">
+              <option>Bank Transfer</option>
+              <option>SEPA</option>
+              <option>SWIFT</option>
+              <option>Instant Payment</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <input type="text" id="enhDesc">
+          </div>
+          <div class="form-group">
+            <label>Transaction PIN (if set)</label>
+            <input type="password" id="enhPin" maxlength="6" placeholder="Optional">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Send Transfer</button>
+        </form>
+      </div>
+
+      <!-- BTC Pay -->
+      <div class="section-card">
+        <h2>₿ Pay with Bitcoin </h2>
+        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.8rem;">reference rate: 1 BTC ≈ €62,000</p>
+        <div id="btcAlert" class="alert"></div>
+        <form id="btcForm">
+          <div class="form-group">
+            <label>BTC Amount</label>
+            <input type="number" id="btcAmount" required min="0.0001" step="0.0001" placeholder="0.001">
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <input type="text" id="btcDesc" placeholder="Payment for...">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Pay with BTC</button>
+        </form>
+      </div>
+
+      <!-- Mobile Top-up -->
+      <div class="section-card">
+        <h2>📱 Mobile Top-up</h2>
+        <div id="topupAlert" class="alert"></div>
+        <form id="topupForm">
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" id="topupPhone" required placeholder="+316...">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Network</label>
+              <select id="topupNetwork">
+                <option>KPN</option>
+                <option>Vodafone</option>
+                <option>T-Mobile</option>
+                <option>Odido</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Amount (€)</label>
+              <input type="number" id="topupAmount" required min="1" step="1" value="10">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Top Up</button>
+        </form>
+      </div>
+
+      <!-- Spending Limits + PIN -->
+      <div class="section-card">
+        <h2>🛡 Limits & Transaction PIN</h2>
+        <div id="limitsAlert" class="alert"></div>
+        <form id="limitsForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Daily Limit (€)</label>
+              <input type="number" id="dailyLimit" min="0" step="10" placeholder="No limit">
+            </div>
+            <div class="form-group">
+              <label>Weekly Limit (€)</label>
+              <input type="number" id="weeklyLimit" min="0" step="10" placeholder="No limit">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Save Limits</button>
+        </form>
+        <hr style="margin:1.2rem 0;border:none;border-top:1px solid var(--border);">
+        <form id="pinForm">
+          <div class="form-group">
+            <label>Set Transaction PIN (4-6 digits)</label>
+            <input type="password" id="txPin" maxlength="6" pattern="\\d{4,6}" placeholder="••••">
+          </div>
+          <button type="submit" class="btn btn-secondary btn-sm">Save PIN</button>
+        </form>
+      </div>
+
+      <!-- Standing Orders -->
+      <div class="section-card">
+        <h2>🔄 Standing Orders</h2>
+        <div id="soAlert" class="alert"></div>
+        <form id="soForm">
+          <div class="form-group">
+            <label>To Account</label>
+            <input type="text" id="soTo" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Amount (€)</label>
+              <input type="number" id="soAmount" required min="0.01" step="0.01">
+            </div>
+            <div class="form-group">
+              <label>Frequency</label>
+              <select id="soFreq">
+                <option value="weekly">Weekly</option>
+                <option value="monthly" selected>Monthly</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <input type="text" id="soDesc" placeholder="Rent, subscription...">
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Create Standing Order</button>
+        </form>
+        <div id="soList" style="margin-top:1rem;"></div>
+      </div>
+
+      <!-- Spending Breakdown + Export -->
+      <div class="section-card">
+        <h2>📊 Spending (Last 30 Days)</h2>
+        <div id="breakdown"></div>
+        <button class="btn btn-secondary btn-sm mt-2" onclick="exportTransactionsCSV(user.id)">Download CSV Statement</button>
+        <h3 style="margin-top:1.5rem;font-size:1rem;">Login Activity</h3>
+        <div id="loginHist" style="max-height:180px;overflow-y:auto;font-size:0.85rem;"></div>
+      </div>
+    
+      <div class="section-card">
+        <h2>📎 Direct Debit Mandates</h2>
+        <div id="mandateAlert" class="alert"></div>
+        <form id="mandateForm">
+          <div class="form-group"><label>Creditor name</label><input type="text" id="mdCreditor" required></div>
+          <div class="form-row">
+            <div class="form-group"><label>Max amount (€)</label><input type="number" id="mdMax" min="1" step="1" value="100"></div>
+            <div class="form-group"><label>Frequency</label>
+              <select id="mdFreq"><option>monthly</option><option>weekly</option><option>quarterly</option></select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Add Mandate</button>
+        </form>
+        <div id="mandateList" style="margin-top:1rem;"></div>
+      </div>
+      <div class="section-card">
+        <h2>📄 Account Statement</h2>
+        <div id="stmtBox"></div>
+        <button class="btn btn-secondary btn-sm mt-2" onclick="showStatement()">Generate 30-day statement</button>
+      </div>
+
+    </div>
+  </div>
+
+  <footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <h4>Eindhoven Trust Bank</h4>
+      <p>Stratumseind 1<br>5611 EU Eindhoven<br>Netherlands</p>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <p>+31 40 123 4567<br>support@eindhoventrustbank.nl<br>Fraud line: +31 40 999 0000</p>
+    </div>
+    <div>
+      <h4>Security</h4>
+      <p>Never share your password or PIN.<br>Always log out after your session.</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    © 2026 Eindhoven Trust Bank. All rights reserved.
+  </div>
+</footer>
+  <script src="js/core.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    const user = requireAuth();
+    window.checkPayee = function() {
+      const acc = document.getElementById("payeeAccount") || document.getElementById("transferTo") || document.getElementById("toAccount");
+      const name = document.getElementById("payeeName");
+      const out = document.getElementById("payeeResult");
+      if (!out) return;
+      if (!acc) { out.textContent = "No transfer account field found on this page."; return; }
+      const r = confirmPayee(acc.value, name ? name.value : "");
+      out.className = r.matched ? "alert alert-success show" : "alert alert-error show";
+      out.textContent = r.message + (r.suggestedName ? " Recorded name: " + r.suggestedName : "");
+    };
+    document.getElementById("navContainer").innerHTML = renderNav("tools");
+
+    // Prefill limits
+    if (user.dailyLimit) document.getElementById("dailyLimit").value = user.dailyLimit;
+    if (user.weeklyLimit) document.getElementById("weeklyLimit").value = user.weeklyLimit;
+
+    // Enhanced transfer
+    document.getElementById("enhTransferForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const result = enhancedTransfer(user.id, {
+        toAccount: document.getElementById("enhTo").value.trim(),
+        amount: document.getElementById("enhAmount").value,
+        description: document.getElementById("enhDesc").value,
+        scope: document.getElementById("enhScope").value,
+        method: document.getElementById("enhMethod").value,
+        pin: document.getElementById("enhPin").value
+      });
+      const a = document.getElementById("txAlert");
+      if (result.requiresBiometric) {
+        a.className = "alert alert-error show";
+        a.textContent = "Large transfer requires biometric. Use the Dashboard transfer for biometric flow, or confirm biometric in Profile first.";
+        return;
+      }
+      a.className = result.success ? "alert alert-success show" : "alert alert-error show";
+      a.textContent = result.message + (result.scamScore >= 50 ? ` (Risk score: ${result.scamScore})` : "");
+      if (result.success) this.reset();
+    });
+
+    // BTC
+    document.getElementById("btcForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const result = payWithBTC(user.id, document.getElementById("btcAmount").value, document.getElementById("btcDesc").value);
+      const a = document.getElementById("btcAlert");
+      a.className = result.success ? "alert alert-success show" : "alert alert-error show";
+      a.textContent = result.success ? `Paid successfully (≈ ${formatMoney(result.eurValue)})` : result.message;
+      if (result.success) this.reset();
+    });
+
+    // Top-up
+    document.getElementById("topupForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const result = mobileTopup(user.id, document.getElementById("topupPhone").value,
+        document.getElementById("topupAmount").value, document.getElementById("topupNetwork").value);
+      const a = document.getElementById("topupAlert");
+      a.className = result.success ? "alert alert-success show" : "alert alert-error show";
+      a.textContent = result.success ? "Top-up successful!" : result.message;
+      if (result.success) this.reset();
+    });
+
+    // Limits
+    document.getElementById("limitsForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      setSpendingLimits(user.id, document.getElementById("dailyLimit").value, document.getElementById("weeklyLimit").value);
+      document.getElementById("limitsAlert").className = "alert alert-success show";
+      document.getElementById("limitsAlert").textContent = "Spending limits saved.";
+    });
+
+    // PIN
+    document.getElementById("pinForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const result = setTransactionPin(user.id, document.getElementById("txPin").value);
+      document.getElementById("limitsAlert").className = result.success ? "alert alert-success show" : "alert alert-error show";
+      document.getElementById("limitsAlert").textContent = result.success ? "Transaction PIN saved." : result.message;
+      if (result.success) this.reset();
+    });
+
+    // Standing orders
+    function renderSO() {
+      const list = getStandingOrders(user.id).filter(s => s.active);
+      const el = document.getElementById("soList");
+      if (list.length === 0) { el.innerHTML = '<p style="color:var(--text-muted);font-size:0.85rem;">No active standing orders.</p>'; return; }
+      el.innerHTML = list.map(s => `
+        <div style="border:1px solid var(--border);border-radius:8px;padding:0.7rem;margin-bottom:0.5rem;display:flex;justify-content:space-between;align-items:center;">
+          <div style="font-size:0.9rem;">
+            <strong>${formatMoney(s.amount)}</strong> → ${s.toAccount}<br>
+            <span style="color:var(--text-muted);">${s.frequency} · ${s.description}</span>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="cancelStandingOrder('${s.id}');renderSO();">Cancel</button>
+        </div>
+      `).join("");
+    }
+    renderSO();
+    document.getElementById("soForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      addStandingOrder(user.id, {
+        toAccount: document.getElementById("soTo").value,
+        amount: document.getElementById("soAmount").value,
+        frequency: document.getElementById("soFreq").value,
+        description: document.getElementById("soDesc").value
+      });
+      document.getElementById("soAlert").className = "alert alert-success show";
+      document.getElementById("soAlert").textContent = "Standing order created.";
+      this.reset();
+      renderSO();
+    });
+
+    // Breakdown
+    const bd = getSpendingBreakdown(user.id);
+    const bdEl = document.getElementById("breakdown");
+    const entries = Object.entries(bd);
+    if (entries.length === 0) bdEl.innerHTML = '<p style="color:var(--text-muted);">No spending data yet.</p>';
+    else {
+      const total = entries.reduce((s, [, v]) => s + v, 0);
+      bdEl.innerHTML = entries.map(([cat, val]) => {
+        const pct = Math.round(val / total * 100);
+        return `<div style="margin-bottom:0.6rem;">
+          <div style="display:flex;justify-content:space-between;font-size:0.9rem;"><span>${cat}</span><span>${formatMoney(val)}</span></div>
+          <div class="progress-bar"><div class="fill" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join("");
+    }
+
+    // Login history
+    const logs = getLoginHistory(user.id).slice(0, 8);
+    document.getElementById("loginHist").innerHTML = logs.length === 0
+      ? '<p style="color:var(--text-muted);">No login records.</p>'
+      : logs.map(l => `<div style="padding:0.4rem 0;border-bottom:1px solid var(--border);">${formatDate(l.date)} · ${l.location}<br><span style="color:var(--text-muted);">${l.device.slice(0,50)}</span></div>`).join("");
+
+    // Mandates
+    function renderMandates() {
+      const list = getMandates(user.id).filter(m => m.active);
+      const el = document.getElementById("mandateList");
+      if (!el) return;
+      if (!list.length) { el.innerHTML = '<p style="color:var(--text-muted);font-size:0.85rem;">No active mandates.</p>'; return; }
+      el.innerHTML = list.map(m => `<div style="border:1px solid var(--border);border-radius:8px;padding:0.6rem;margin-bottom:0.4rem;display:flex;justify-content:space-between;">
+        <span>${m.creditor} · max ${formatMoney(m.maxAmount)} · ${m.frequency}</span>
+        <button class="btn btn-danger btn-sm" onclick="cancelMandate('${m.id}');renderMandates();">Cancel</button></div>`).join("");
+    }
+    renderMandates();
+    const mf = document.getElementById("mandateForm");
+    if (mf) mf.addEventListener("submit", function(e) {
+      e.preventDefault();
+      addMandate(user.id, { creditor: document.getElementById("mdCreditor").value, maxAmount: document.getElementById("mdMax").value, frequency: document.getElementById("mdFreq").value });
+      document.getElementById("mandateAlert").className = "alert alert-success show";
+      document.getElementById("mandateAlert").textContent = "Mandate created.";
+      this.reset(); renderMandates();
+    });
+    function showStatement() {
+      const s = buildStatement(user.id, 30);
+      if (!s) return;
+      document.getElementById("stmtBox").innerHTML = `
+        <table class="tx-table">
+          <tr><td>Account holder</td><td>${s.accountHolder}</td></tr>
+          <tr><td>IBAN</td><td class="iban-display">${s.iban}</td></tr>
+          <tr><td>BIC</td><td class="iban-display">${s.bic}</td></tr>
+          <tr><td>Opening (est.)</td><td>${formatMoney(s.openingEstimate)}</td></tr>
+          <tr><td>Total credits</td><td>${formatMoney(s.totalCredits)}</td></tr>
+          <tr><td>Total debits</td><td>${formatMoney(s.totalDebits)}</td></tr>
+          <tr><td>Closing balance</td><td><strong>${formatMoney(s.closingBalance)}</strong></td></tr>
+          <tr><td>Transactions in period</td><td>${s.transactions.length}</td></tr>
+        </table>`;
+    }
+
+  </script>
+  <style>
+    @media (max-width: 768px) {.tools-grid { grid-template-columns: 1fr !important; } }
+  </style>
+</body>
+</html>

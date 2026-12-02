@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>More Services | Eindhoven Trust Bank</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="navContainer"></div>
+  <div class="dashboard">
+    <div class="dashboard-header">
+      <div>
+        <h1>More services</h1>
+        <p class="welcome">Scheduled payments · Disputes · Stop payment · QR receive · Branches · Certificates</p>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;" class="svc-grid">
+
+      <div class="section-card">
+        <h2>Privacy & account</h2>
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:0.8rem;">
+          <input type="checkbox" id="hideBal"> Hide balance on dashboard
+        </label>
+        <div class="form-group">
+          <label>Account nickname</label>
+          <input type="text" id="nick" maxlength="40" placeholder="e.g. Main household">
+        </div>
+        <div class="form-group">
+          <label>Overdraft limit (€)</label>
+          <input type="number" id="odLimit" min="0" step="50" placeholder="0">
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="saveAccountPrefs()">Save</button>
+        <div id="prefAlert" class="alert" style="margin-top:0.8rem;"></div>
+      </div>
+
+      <div class="section-card">
+        <h2>Receive via QR / details</h2>
+        <div id="qrBox" style="background:var(--bg);border-radius:10px;padding:1rem;font-size:0.85rem;word-break:break-all;"></div>
+        <button class="btn btn-secondary btn-sm mt-2" onclick="copyReceive()">Copy receive details</button>
+      </div>
+
+      <div class="section-card">
+        <h2>Schedule a payment</h2>
+        <div id="schAlert" class="alert"></div>
+        <form id="schForm">
+          <div class="form-group"><label>To account / IBAN</label><input id="schTo" required></div>
+          <div class="form-row">
+            <div class="form-group"><label>Amount (€)</label><input type="number" id="schAmt" required min="0.01" step="0.01"></div>
+            <div class="form-group"><label>Execute on</label><input type="date" id="schDate" required></div>
+          </div>
+          <div class="form-group"><label>Description</label><input id="schDesc"></div>
+          <button class="btn btn-primary btn-sm" type="submit">Schedule</button>
+        </form>
+        <div id="schList" style="margin-top:1rem;"></div>
+      </div>
+
+      <div class="section-card">
+        <h2>Stop payment</h2>
+        <div id="spAlert" class="alert"></div>
+        <form id="spForm">
+          <div class="form-group"><label>Beneficiary / reference</label><input id="spTarget" required></div>
+          <div class="form-group"><label>Amount (optional)</label><input type="number" id="spAmt" step="0.01"></div>
+          <div class="form-group"><label>Reason</label><input id="spReason"></div>
+          <button class="btn btn-primary btn-sm" type="submit">Place stop payment</button>
+        </form>
+        <div id="spList" style="margin-top:1rem;"></div>
+      </div>
+
+      <div class="section-card">
+        <h2>Dispute a transaction</h2>
+        <div id="dpAlert" class="alert"></div>
+        <div class="form-group">
+          <label>Transaction</label>
+          <select id="dpTx"></select>
+        </div>
+        <div class="form-group">
+          <label>Reason</label>
+          <input id="dpReason" placeholder="Unauthorised / duplicate / service not received">
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="doDispute()">Submit dispute</button>
+      </div>
+
+      <div class="section-card">
+        <h2>Certificate of balance</h2>
+        <div id="cobBox"></div>
+        <button class="btn btn-secondary btn-sm mt-2" onclick="renderCOB()">Generate confirmation letter</button>
+      </div>
+
+      <div class="section-card">
+        <h2>Payment tracker</h2>
+        <div style="overflow-x:auto;max-height:260px;">
+          <table class="tx-table">
+            <thead><tr><th>Date</th><th>Description</th><th>Amount</th><th>Status</th><th>Rail</th></tr></thead>
+            <tbody id="trackBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h2>Branches & ATMs</h2>
+        <div id="branchList"></div>
+      </div>
+
+      <div class="section-card">
+        <h2>Budgets</h2>
+        <div class="form-row">
+          <div class="form-group"><label>Category</label>
+            <select id="bdCat"><option>Shopping</option><option>Transport</option><option>Bills</option><option>Entertainment</option><option>Other</option></select>
+          </div>
+          <div class="form-group"><label>Monthly limit (€)</label><input type="number" id="bdLim" min="1" step="1" value="200"></div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="saveBudget()">Save budget</button>
+        <div id="bdList" style="margin-top:0.8rem;"></div>
+      </div>
+
+      <div class="section-card">
+        <h2>Monthly statement</h2>
+        <div class="form-row">
+          <div class="form-group"><label>Year</label><input type="number" id="stYear" value="2026"></div>
+          <div class="form-group"><label>Month</label><input type="number" id="stMonth" min="1" max="12" value="11"></div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="genStatement()">Generate statement</button>
+        <button class="btn btn-secondary btn-sm" onclick="downloadStatement()">Download text</button>
+        <button class="btn btn-primary btn-sm" onclick="downloadPdf()">Download PDF</button>
+        <pre id="stOut" style="margin-top:1rem;font-size:0.8rem;white-space:pre-wrap;background:var(--bg);padding:1rem;border-radius:8px;max-height:260px;overflow:auto;"></pre>
+      </div>
+
+      <div class="section-card">
+        <h2>Year-end summary</h2>
+        <div class="form-group"><label>Year</label><input type="number" id="yeYear" value="2026"></div>
+        <button class="btn btn-secondary btn-sm" onclick="genYearEnd()">Show summary</button>
+        <div id="yeOut" style="margin-top:0.8rem;font-size:0.9rem;"></div>
+      </div>
+
+      <div class="section-card">
+        <h2>Notification preferences</h2>
+        <div id="npAlert" class="alert"></div>
+        <label style="display:block;margin:0.35rem 0;"><input type="checkbox" id="npPayment"> Payment alerts</label>
+        <label style="display:block;margin:0.35rem 0;"><input type="checkbox" id="npLogin"> Login alerts</label>
+        <label style="display:block;margin:0.35rem 0;"><input type="checkbox" id="npFreeze"> Freeze / security alerts</label>
+        <label style="display:block;margin:0.35rem 0;"><input type="checkbox" id="npInvest"> Investment alerts</label>
+        <label style="display:block;margin:0.35rem 0;"><input type="checkbox" id="npMarketing"> Marketing</label>
+        <hr style="margin:0.8rem 0;border:none;border-top:1px solid var(--border);">
+        <label style="display:block;margin:0.35rem 0;"><input type="checkbox" id="npEmail"> Email channel</label>
+        <label style="display:block;margin:0.35rem 0;"><input type="checkbox" id="npPush"> Push channel</label>
+        <label style="display:block;margin:0.35rem 0;"><input type="checkbox" id="npSms"> SMS channel</label>
+        <button class="btn btn-primary btn-sm mt-2" onclick="saveNP()">Save preferences</button>
+      </div>
+
+      <div class="section-card">
+        <h2>Joint &amp; sub-accounts</h2>
+        <div id="linkAlert" class="alert"></div>
+        <div class="form-group"><label>Sub-account name</label><input id="subName" placeholder="e.g. Holiday fund"></div>
+        <button class="btn btn-secondary btn-sm" onclick="makeSub()">Create sub-account</button>
+        <div class="form-group" style="margin-top:1rem;"><label>Invite joint holder (email)</label><input id="jointEmail" type="email" placeholder="partner@email.com"></div>
+        <button class="btn btn-secondary btn-sm" onclick="makeJoint()">Create joint account</button>
+        <div id="linkList" style="margin-top:1rem;"></div>
+      </div>
+
+      <div class="section-card">
+        <h2>Cheque deposit</h2>
+        <div id="chqAlert" class="alert"></div>
+        <div class="form-row">
+          <div class="form-group"><label>Amount (€)</label><input type="number" id="chqAmt" min="0.01" step="0.01"></div>
+          <div class="form-group"><label>Reference</label><input id="chqRef" placeholder="Cheque number"></div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="doCheque()">Deposit cheque</button>
+      </div>
+
+      <div class="section-card">
+        <h2>Channel limits</h2>
+        <div class="form-row">
+          <div class="form-group"><label>ATM (€)</label><input type="number" id="limAtm" value="500"></div>
+          <div class="form-group"><label>Online (€)</label><input type="number" id="limOnline" value="2000"></div>
+          <div class="form-group"><label>International (€)</label><input type="number" id="limIntl" value="1000"></div>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="saveLims()">Save limits</button>
+      </div>
+
+
+      <div class="section-card">
+        <h2>Standing orders — manage</h2>
+        <div id="soAlert" class="alert"></div>
+        <div id="soList"></div>
+      </div>
+
+      <div class="section-card">
+        <h2>Currency current accounts</h2>
+        <div id="ccAlert" class="alert"></div>
+        <div class="form-group">
+          <label>Currency</label>
+          <select id="ccCur"><option>USD</option><option>GBP</option><option>CHF</option><option>JPY</option></select>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openCC()">Open currency account</button>
+        <div id="ccBal" style="margin-top:0.8rem;font-size:0.9rem;"></div>
+      </div>
+
+      <div class="section-card">
+        <h2>Business users &amp; roles</h2>
+        <div id="bzAlert" class="alert"></div>
+        <div class="form-row">
+          <div class="form-group"><label>User email</label><input type="email" id="bzEmail"></div>
+          <div class="form-group"><label>Role</label>
+            <select id="bzRole"><option value="viewer">Viewer</option><option value="operator">Operator</option><option value="admin">Admin</option></select>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="addBz()">Add user</button>
+        <div id="bzList" style="margin-top:0.8rem;"></div>
+      </div>
+
+      <div class="section-card">
+        <h2>Outbound notices (email / SMS queue)</h2>
+        <p style="font-size:0.85rem;color:var(--text-muted);">Queued delivery log for your notification preferences.</p>
+        <button class="btn btn-secondary btn-sm" onclick="queueTestNotice()">Queue test email notice</button>
+        <div id="outList" style="margin-top:0.8rem;font-size:0.85rem;"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-bottom" style="border:none;">© 2026 Eindhoven Trust Bank N.V. · All rights reserved.</div>
+  </footer>
+
+  <script src="js/core.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    let user = requireAuth();
+    document.getElementById("navContainer").innerHTML = renderNav("services");
+    try { processDueScheduled(); } catch(e) {}
+
+    function refreshPrefs() {
+      user = getCurrentUser();
+      document.getElementById("hideBal").checked = !!user.hideBalance;
+      document.getElementById("nick").value = user.accountNickname || "";
+      document.getElementById("odLimit").value = user.overdraftLimit || 0;
+    }
+    function saveAccountPrefs() {
+      setHideBalance(user.id, document.getElementById("hideBal").checked);
+      setAccountNickname(user.id, document.getElementById("nick").value);
+      setOverdraft(user.id, document.getElementById("odLimit").value);
+      document.getElementById("prefAlert").className = "alert alert-success show";
+      document.getElementById("prefAlert").textContent = "Preferences saved.";
+      refreshPrefs();
+    }
+
+    function renderQR() {
+      const p = getReceiveQRPayload(user.id);
+      document.getElementById("qrBox").innerHTML = p
+        ? `<strong>${p.name}</strong><br>IBAN: <span class="iban-display">${formatIbanDisplay(p.iban)}</span><br>BIC: ${p.bic}<br>Bank: ${p.bank}<br><span style="color:var(--text-muted);">Payload ready for QR encoding</span>`
+        : "";
+      window._receivePayload = JSON.stringify(p || {});
+    }
+    function copyReceive() {
+      navigator.clipboard.writeText(window._receivePayload || "").then(() => alert("Receive details copied."));
+    }
+
+    document.getElementById("schForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const r = schedulePayment(user.id, {
+        toAccount: document.getElementById("schTo").value,
+        amount: document.getElementById("schAmt").value,
+        executeOn: document.getElementById("schDate").value,
+        description: document.getElementById("schDesc").value
+      });
+      const a = document.getElementById("schAlert");
+      a.className = r.success ? "alert alert-success show" : "alert alert-error show";
+      a.textContent = r.success ? "Payment scheduled." : r.message;
+      if (r.success) { this.reset(); renderSch(); }
+    });
+    function renderSch() {
+      const list = getScheduledPayments(user.id).slice(0, 8);
+      document.getElementById("schList").innerHTML = list.map(s => `
+        <div style="border:1px solid var(--border);border-radius:8px;padding:0.5rem;margin-bottom:0.4rem;font-size:0.85rem;display:flex;justify-content:space-between;gap:0.5rem;">
+          <span>${s.executeOn} · ${formatMoney(s.amount)} · ${s.toAccount} · <span class="badge badge-info">${s.status}</span></span>
+          ${s.status==='scheduled'?`<button class="btn btn-danger btn-sm" onclick="cancelScheduledPayment('${s.id}');renderSch();">Cancel</button>`:''}
+        </div>`).join("") || '<p style="color:var(--text-muted);font-size:0.85rem;">No scheduled payments.</p>';
+    }
+
+    document.getElementById("spForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      stopPayment(user.id, {
+        target: document.getElementById("spTarget").value,
+        amount: document.getElementById("spAmt").value,
+        reason: document.getElementById("spReason").value
+      });
+      document.getElementById("spAlert").className = "alert alert-success show";
+      document.getElementById("spAlert").textContent = "Stop-payment instruction placed.";
+      this.reset(); renderSP();
+    });
+    function renderSP() {
+      const list = getStopPayments(user.id);
+      document.getElementById("spList").innerHTML = list.map(s =>
+        `<div style="font-size:0.85rem;padding:0.4rem 0;border-bottom:1px solid var(--border);">${s.target} · ${s.amount?formatMoney(s.amount):'any amount'} · ${s.status}</div>`
+      ).join("") || "";
+    }
+
+    function loadDisputeTx() {
+      const sel = document.getElementById("dpTx");
+      const txs = getTransactions(user.id).slice(0, 30);
+      sel.innerHTML = txs.map(t => `<option value="${t.id}">${formatDate(t.date)} · ${t.description} · ${formatMoney(t.amount)}</option>`).join("");
+    }
+    function doDispute() {
+      const r = disputeTransaction(user.id, document.getElementById("dpTx").value, document.getElementById("dpReason").value);
+      const a = document.getElementById("dpAlert");
+      a.className = r.success ? "alert alert-success show" : "alert alert-error show";
+      a.textContent = r.success ? "Dispute submitted." : r.message;
+    }
+
+    function renderCOB() {
+      const c = getAccountConfirmation(user.id);
+      if (!c) return;
+      document.getElementById("cobBox").innerHTML = `
+        <div style="border:1px solid var(--border);border-radius:10px;padding:1rem;font-size:0.9rem;line-height:1.7;">
+          <strong>${c.letterType}</strong><br>
+          Reference: ${c.reference}<br>
+          Institution: ${c.institution.legalName || c.institution.tradingName || "MBE"}<br>
+          Account holder: ${c.accountHolder}<br>
+          IBAN: <span class="iban-display">${formatIbanDisplay(c.iban)}</span><br>
+          BIC: ${c.bic}<br>
+          Available balance: <strong>${formatMoney(c.balance)}</strong> ${c.currency}<br>
+          Account status: ${c.status}<br>
+          As of: ${formatDate(c.asOf)}
+        </div>`;
+    }
+
+    function renderTracker() {
+      const rows = getPaymentTracker(user.id);
+      document.getElementById("trackBody").innerHTML = rows.map(r => `
+        <tr>
+          <td>${formatDate(r.date)}</td>
+          <td>${r.description}</td>
+          <td>${formatMoney(r.amount)}</td>
+          <td><span class="badge ${r.status==='completed'?'badge-success':r.status==='disputed'?'badge-warning':'badge-info'}">${r.status}</span></td>
+          <td>${r.rail}</td>
+        </tr>`).join("") || '<tr><td colspan="5">No payments yet</td></tr>';
+    }
+
+    function renderBranches() {
+      document.getElementById("branchList").innerHTML = getBranchNetwork().map(b =>
+        `<div style="padding:0.5rem 0;border-bottom:1px solid var(--border);font-size:0.9rem;">
+          <strong>${b.type}</strong> — ${b.name}<br><span style="color:var(--text-muted);">${b.address} · ${b.hours}</span>
+        </div>`).join("");
+    }
+
+    function saveBudget() {
+      setBudget(user.id, document.getElementById("bdCat").value, document.getElementById("bdLim").value);
+      renderBudgets();
+
+    function renderSO() {
+      const list = typeof getStandingOrders === "function" ? getStandingOrders(user.id) : [];
+      const el = document.getElementById("soList");
+      if (!el) return;
+      el.innerHTML = list.length ? list.map(s => `
+        <div style="border:1px solid var(--border);border-radius:8px;padding:0.7rem;margin-bottom:0.5rem;font-size:0.85rem;">
+          <strong>${s.toAccount || s.beneficiary || ""}</strong> · ${formatMoney(s.amount)} · ${s.frequency || s.interval || "monthly"}
+          <span class="badge ${s.active !== false ? "badge-success":"badge-warning"}">${s.active !== false ? "active":"stopped"}</span>
+          <div class="form-row" style="margin-top:0.5rem;">
+            <div class="form-group"><label>Amount</label><input type="number" id="soA_${s.id}" value="${s.amount}" step="0.01"></div>
+            <div class="form-group"><label>Next date</label><input type="date" id="soD_${s.id}" value="${(s.nextDate || "").slice(0,10)}"></div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="saveSO('${s.id}')">Save changes</button>
+          <button class="btn btn-danger btn-sm" onclick="stopSO('${s.id}')">Stop</button>
+        </div>`).join("") : '<p style="color:var(--text-muted);font-size:0.85rem;">No standing orders. Create them under Tools if available.</p>';
+    }
+    function saveSO(id) {
+      const r = updateStandingOrder(id, user.id, {
+        amount: document.getElementById("soA_" + id).value,
+        nextDate: document.getElementById("soD_" + id).value
+      });
+      document.getElementById("soAlert").className = r.success ? "alert alert-success show" : "alert alert-error show";
+      document.getElementById("soAlert").textContent = r.success ? "Standing order updated." : r.message;
+      renderSO();
+    }
+    function stopSO(id) {
+      updateStandingOrder(id, user.id, { active: false });
+      renderSO();
+    }
+    function openCC() {
+      const r = openCurrencyAccount(user.id, document.getElementById("ccCur").value);
+      document.getElementById("ccAlert").className = "alert alert-success show";
+      document.getElementById("ccAlert").textContent = "Opened " + r.currency + " account.";
+      renderCC();
+    }
+    function renderCC() {
+      const b = getMultiCurrencyBalances(user.id);
+      document.getElementById("ccBal").innerHTML = Object.entries(b).map(([k,v]) => k + ": <strong>" + (k==="EUR"?formatMoney(v):v) + "</strong>").join(" · ");
+    }
+    function addBz() {
+      const r = addBusinessUser(user.id, document.getElementById("bzEmail").value, document.getElementById("bzRole").value);
+      document.getElementById("bzAlert").className = r.success ? "alert alert-success show" : "alert alert-error show";
+      document.getElementById("bzAlert").textContent = r.success ? "User added." : r.message;
+      renderBz();
+    }
+    function renderBz() {
+      const list = getBusinessUsers(user.id);
+      document.getElementById("bzList").innerHTML = list.map(b =>
+        `<div style="font-size:0.85rem;padding:0.35rem 0;display:flex;justify-content:space-between;">
+          <span>${b.name} · ${b.email} · <strong>${b.role}</strong></span>
+          <button class="btn btn-danger btn-sm" onclick="removeBusinessUser('${b.id}', user.id);renderBz();">Remove</button>
+        </div>`).join("") || '<p style="color:var(--text-muted);font-size:0.85rem;">No business users.</p>';
+    }
+    function queueTestNotice() {
+      queueOutboundNotice(user.id, "email", "Account activity", "This is a queued test notice for your account.");
+      renderOut();
+    }
+    function renderOut() {
+      const list = getOutboundNotices(user.id).slice(0, 8);
+      document.getElementById("outList").innerHTML = list.map(o =>
+        `<div style="padding:0.35rem 0;border-bottom:1px solid var(--border);">${o.channel.toUpperCase()} · ${o.subject} · <span class="badge badge-info">${o.status}</span><br><span style="color:var(--text-muted);">${formatDate(o.createdAt)}</span></div>`
+      ).join("") || '<p style="color:var(--text-muted);">No outbound notices yet.</p>';
+    }
+    renderSO(); renderCC(); renderBz(); renderOut();
+
+    }
+    function renderBudgets() {
+      const list = getBudgets(user.id);
+      document.getElementById("bdList").innerHTML = list.map(b =>
+        `<div style="font-size:0.85rem;padding:0.35rem 0;">${b.category}: <strong>${formatMoney(b.limit)}</strong> / month</div>`
+      ).join("") || '<p style="color:var(--text-muted);font-size:0.85rem;">No budgets set.</p>';
+    }
+
+    refreshPrefs();
+    renderQR();
+    renderSch();
+    renderSP();
+    loadDisputeTx();
+    renderTracker();
+    renderBranches();
+    renderBudgets();
+
+    function renderSO() {
+      const list = typeof getStandingOrders === "function" ? getStandingOrders(user.id) : [];
+      const el = document.getElementById("soList");
+      if (!el) return;
+      el.innerHTML = list.length ? list.map(s => `
+        <div style="border:1px solid var(--border);border-radius:8px;padding:0.7rem;margin-bottom:0.5rem;font-size:0.85rem;">
+          <strong>${s.toAccount || s.beneficiary || ""}</strong> · ${formatMoney(s.amount)} · ${s.frequency || s.interval || "monthly"}
+          <span class="badge ${s.active !== false ? "badge-success":"badge-warning"}">${s.active !== false ? "active":"stopped"}</span>
+          <div class="form-row" style="margin-top:0.5rem;">
+            <div class="form-group"><label>Amount</label><input type="number" id="soA_${s.id}" value="${s.amount}" step="0.01"></div>
+            <div class="form-group"><label>Next date</label><input type="date" id="soD_${s.id}" value="${(s.nextDate || "").slice(0,10)}"></div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="saveSO('${s.id}')">Save changes</button>
+          <button class="btn btn-danger btn-sm" onclick="stopSO('${s.id}')">Stop</button>
+        </div>`).join("") : '<p style="color:var(--text-muted);font-size:0.85rem;">No standing orders. Create them under Tools if available.</p>';
+    }
+    function saveSO(id) {
+      const r = updateStandingOrder(id, user.id, {
+        amount: document.getElementById("soA_" + id).value,
+        nextDate: document.getElementById("soD_" + id).value
+      });
+      document.getElementById("soAlert").className = r.success ? "alert alert-success show" : "alert alert-error show";
+      document.getElementById("soAlert").textContent = r.success ? "Standing order updated." : r.message;
+      renderSO();
+    }
+    function stopSO(id) {
+      updateStandingOrder(id, user.id, { active: false });
+      renderSO();
+    }
+    function openCC() {
+      const r = openCurrencyAccount(user.id, document.getElementById("ccCur").value);
+      document.getElementById("ccAlert").className = "alert alert-success show";
+      document.getElementById("ccAlert").textContent = "Opened " + r.currency + " account.";
+      renderCC();
+    }
+    function renderCC() {
+      const b = getMultiCurrencyBalances(user.id);
+      document.getElementById("ccBal").innerHTML = Object.entries(b).map(([k,v]) => k + ": <strong>" + (k==="EUR"?formatMoney(v):v) + "</strong>").join(" · ");
+    }
+    function addBz() {
+      const r = addBusinessUser(user.id, document.getElementById("bzEmail").value, document.getElementById("bzRole").value);
+      document.getElementById("bzAlert").className = r.success ? "alert alert-success show" : "alert alert-error show";
+      document.getElementById("bzAlert").textContent = r.success ? "User added." : r.message;
+      renderBz();
+    }
+    function renderBz() {
+      const list = getBusinessUsers(user.id);
+      document.getElementById("bzList").innerHTML = list.map(b =>
+        `<div style="font-size:0.85rem;padding:0.35rem 0;display:flex;justify-content:space-between;">
+          <span>${b.name} · ${b.email} · <strong>${b.role}</strong></span>
+          <button class="btn btn-danger btn-sm" onclick="removeBusinessUser('${b.id}', user.id);renderBz();">Remove</button>
+        </div>`).join("") || '<p style="color:var(--text-muted);font-size:0.85rem;">No business users.</p>';
+    }
+    function queueTestNotice() {
+      queueOutboundNotice(user.id, "email", "Account activity", "This is a queued test notice for your account.");
+      renderOut();
+    }
+    function renderOut() {
+      const list = getOutboundNotices(user.id).slice(0, 8);
+      document.getElementById("outList").innerHTML = list.map(o =>
+        `<div style="padding:0.35rem 0;border-bottom:1px solid var(--border);">${o.channel.toUpperCase()} · ${o.subject} · <span class="badge badge-info">${o.status}</span><br><span style="color:var(--text-muted);">${formatDate(o.createdAt)}</span></div>`
+      ).join("") || '<p style="color:var(--text-muted);">No outbound notices yet.</p>';
+    }
+    renderSO(); renderCC(); renderBz(); renderOut();
+
+
+    let _lastStatement = null;
+    function genStatement() {
+      _lastStatement = getMonthlyStatement(user.id, document.getElementById("stYear").value, document.getElementById("stMonth").value);
+      document.getElementById("stOut").textContent = statementToText(_lastStatement);
+    }
+    function downloadPdf() {
+      const y = document.getElementById("stYear").value;
+      const m = document.getElementById("stMonth").value;
+      const r = downloadMonthlyStatementPdf(user.id, y, m);
+      if (!r.success) alert(r.message);
+    }
+    function downloadStatement() {
+      if (!_lastStatement) genStatement();
+      const blob = new Blob([statementToText(_lastStatement)], { type: "text/plain" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "ETB_Statement_" + (_lastStatement && _lastStatement.period) + ".txt";
+      a.click();
+    }
+    function genYearEnd() {
+      const y = getYearEndSummary(user.id, document.getElementById("yeYear").value);
+      document.getElementById("yeOut").innerHTML = `Year ${y.year}<br>Credits: <strong>${formatMoney(y.totalCredits)}</strong><br>Debits: <strong>${formatMoney(y.totalDebits)}</strong><br>Est. interest-related income: <strong>${formatMoney(y.estimatedInterestIncome)}</strong><br>Transactions: ${y.transactionCount}`;
+    }
+    function loadNP() {
+      const p = getNotifPrefs(user.id);
+      document.getElementById("npPayment").checked = p.payment;
+      document.getElementById("npLogin").checked = p.login;
+      document.getElementById("npFreeze").checked = p.freeze;
+      document.getElementById("npInvest").checked = p.investment;
+      document.getElementById("npMarketing").checked = p.marketing;
+      document.getElementById("npEmail").checked = p.channelEmail;
+      document.getElementById("npPush").checked = p.channelPush;
+      document.getElementById("npSms").checked = p.channelSms;
+    }
+    function saveNP() {
+      saveNotifPrefs(user.id, {
+        payment: document.getElementById("npPayment").checked,
+        login: document.getElementById("npLogin").checked,
+        freeze: document.getElementById("npFreeze").checked,
+        investment: document.getElementById("npInvest").checked,
+        marketing: document.getElementById("npMarketing").checked,
+        channelEmail: document.getElementById("npEmail").checked,
+        channelPush: document.getElementById("npPush").checked,
+        channelSms: document.getElementById("npSms").checked
+      });
+      document.getElementById("npAlert").className = "alert alert-success show";
+      document.getElementById("npAlert").textContent = "Notification preferences saved.";
+    }
+    function renderLinks() {
+      const list = getLinkedAccounts(user.id);
+      document.getElementById("linkList").innerHTML = list.length ? list.map(a =>
+        `<div style="font-size:0.85rem;padding:0.4rem 0;border-bottom:1px solid var(--border);"><strong>${a.type}</strong> · ${a.name}<br><span class="iban-display">${a.accountNumber}</span> · ${formatMoney(a.balance || 0)}</div>`
+      ).join("") : '<p style="color:var(--text-muted);font-size:0.85rem;">No joint or sub-accounts yet.</p>';
+    }
+    function makeSub() {
+      const r = createSubAccount(user.id, document.getElementById("subName").value);
+      document.getElementById("linkAlert").className = r.success ? "alert alert-success show" : "alert alert-error show";
+      document.getElementById("linkAlert").textContent = r.success ? "Sub-account created." : r.message;
+      renderLinks();
+    }
+    function makeJoint() {
+      const r = inviteJointAccount(user.id, document.getElementById("jointEmail").value);
+      document.getElementById("linkAlert").className = r.success ? "alert alert-success show" : "alert alert-error show";
+      document.getElementById("linkAlert").textContent = r.success ? "Joint account created." : r.message;
+      renderLinks();
+    }
+    function doCheque() {
+      const r = depositCheque(user.id, document.getElementById("chqAmt").value, document.getElementById("chqRef").value);
+      document.getElementById("chqAlert").className = r.success ? "alert alert-success show" : "alert alert-error show";
+      document.getElementById("chqAlert").textContent = r.success ? "Cheque deposited." : r.message;
+    }
+    function saveLims() {
+      setChannelLimits(user.id, {
+        atm: document.getElementById("limAtm").value,
+        online: document.getElementById("limOnline").value,
+        international: document.getElementById("limIntl").value
+      });
+      alert("Channel limits saved.");
+    }
+    loadNP();
+    renderLinks();
+    const u = getCurrentUser();
+    if (u.limitAtm) document.getElementById("limAtm").value = u.limitAtm;
+    if (u.limitOnline) document.getElementById("limOnline").value = u.limitOnline;
+    if (u.limitInternational) document.getElementById("limIntl").value = u.limitInternational;
+
+  </script>
+  <style>
+    @media (max-width:768px){ .svc-grid{grid-template-columns:1fr !important;} }
+  </style>
+</body>
+</html>

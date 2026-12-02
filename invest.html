@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Investment Portal | Eindhoven Trust Bank</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .invest-hero {
+      background: linear-gradient(135deg, #0a2540 0%, #123a5f 55%, #0d4d6b 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 1.8rem 1.6rem;
+      margin-bottom: 1.5rem;
+    }
+    .invest-hero h1 { color: #fff; margin-bottom: 0.4rem; font-size: 1.6rem; }
+    .invest-hero p { color: rgba(255,255,255,0.8); max-width: 640px; }
+    .inv-stats { display:grid; grid-template-columns: repeat(4,1fr); gap: 0.8rem; margin-top: 1.2rem; }
+    .inv-stat { background: rgba(255,255,255,0.08); border-radius: 12px; padding: 0.9rem; }
+    .inv-stat .n { font-size: 1.35rem; font-weight: 700; color: #00d4aa; }
+    .inv-stat .l { font-size: 0.78rem; color: rgba(255,255,255,0.7); margin-top: 0.2rem; }
+    .product-grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 1rem; }
+    .product-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.1rem;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .product-card .apy { font-size: 1.8rem; font-weight: 800; color: var(--accent-dark); }
+    .product-card .earn-example { font-size: 0.85rem; color: var(--text-muted); background: var(--bg); border-radius: 8px; padding: 0.55rem 0.7rem; }
+    .testimony {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 1rem;
+      background: var(--card);
+      font-size: 0.9rem;
+    }
+    .testimony .who { font-weight: 700; margin-top: 0.6rem; }
+    .testimony .meta { font-size: 0.78rem; color: var(--text-muted); }
+    .calc-box { background: var(--bg); border-radius: 12px; padding: 1rem; border: 1px solid var(--border); }
+    .calc-result-line { display:flex; justify-content:space-between; padding: 0.35rem 0; font-size: 0.95rem; }
+    .calc-result-line strong { color: var(--accent-dark); }
+    @media (max-width: 768px) {
+      .inv-stats { grid-template-columns: 1fr 1fr; }
+      .comp-grid { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="navContainer"></div>
+  <div class="dashboard">
+    <div class="invest-hero">
+      <h1>Investment Portal</h1>
+      <p>Example: invest €100 at 8.2% APY — projected value over 12 months is shown before you confirm. Earnings scale with how much you invest and how long you stay invested.</p>
+      <div class="inv-stats">
+        <div class="inv-stat"><div class="n" id="heroInvestors">—</div><div class="l">Active investors</div></div>
+        <div class="inv-stat"><div class="n" id="heroAum">—</div><div class="l">Assets under management</div></div>
+        <div class="inv-stat"><div class="n" id="heroPos">—</div><div class="l">Open positions</div></div>
+        <div class="inv-stat"><div class="n" id="heroAvg">—</div><div class="l">Avg. product APY</div></div>
+      </div>
+    </div>
+
+    <div class="trust-bar" style="margin-bottom:1.5rem;border-radius:12px;">
+      <span>Suitability assessment</span>
+      <span>Risk class on every product</span>
+      <span>Projected returns · not guaranteed</span>
+      <span>Portfolio tracking</span>
+    </div>
+
+    <!-- Compliance compact -->
+    <div class="section-card">
+      <h2>Suitability & compliance</h2>
+      <div id="compAlert" class="alert"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;" class="comp-grid">
+        <div>
+          <div class="form-row">
+            <div class="form-group"><label>Client class</label>
+              <select id="icClass"><option>Retail</option><option>Professional</option></select>
+            </div>
+            <div class="form-group"><label>Risk tolerance</label>
+              <select id="icRisk"><option>Low</option><option selected>Medium</option><option>High</option><option>Very High</option></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Knowledge</label>
+              <select id="icKnow"><option>Basic</option><option>Informed</option><option>Advanced</option></select>
+            </div>
+            <div class="form-group"><label>Horizon (years)</label>
+              <input type="number" id="icHorizon" min="1" max="40" value="5">
+            </div>
+          </div>
+          <label style="display:flex;gap:8px;align-items:flex-start;font-size:0.85rem;margin-bottom:0.6rem;">
+            <input type="checkbox" id="icDisclose"> I understand investments carry risk and projected returns are not guaranteed.
+          </label>
+          <button class="btn btn-primary btn-sm" onclick="saveComplianceProfile()">Save suitability profile</button>
+          <p style="font-size:0.8rem;color:var(--text-muted);margin-top:0.5rem;" id="icProfileStatus">Profile not completed</p>
+        </div>
+        <div class="calc-box">
+          <h3 style="font-size:1rem;margin-bottom:0.6rem;">Return estimator</h3>
+          <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.7rem;">See what you could earn based on amount, product rate, and duration.</p>
+          <div class="form-group"><label>Investment amount (€)</label><input type="number" id="calcAmt" value="100" min="50" step="10"></div>
+          <div class="form-group"><label>Product</label><select id="calcProd"></select></div>
+          <div class="form-group"><label>Duration (months)</label><input type="number" id="calcMonths" value="12" min="1" max="120"></div>
+          <div id="calcOut" style="margin-top:0.6rem;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Products -->
+    <div class="section-card">
+      <h2>Investment products</h2>
+      <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:1rem;">Choose a portfolio. Projected earnings increase with larger amounts and longer holding periods.</p>
+      <div class="product-grid" id="products"></div>
+    </div>
+
+    <!-- Portfolio -->
+    <div class="section-card">
+      <h2>Your portfolio</h2>
+      <div id="portfolio"></div>
+    </div>
+
+
+    <div class="section-card">
+      <h2>Contact bank manager</h2>
+      <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:1rem;">
+        Prefer to speak with the bank before investing? Request a call or email from your investment bank manager.
+      </p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;" class="comp-grid">
+        <div style="border:1px solid var(--border);border-radius:12px;padding:1rem;background:var(--bg);">
+          <div style="font-size:0.8rem;color:var(--text-muted);">Your investment manager</div>
+          <div style="font-size:1.15rem;font-weight:700;margin-top:0.3rem;" id="bmName">—</div>
+          <div style="font-size:0.9rem;color:var(--text-muted);" id="bmTitle">—</div>
+          <div style="margin-top:0.8rem;font-size:0.9rem;line-height:1.7;">
+            <div id="bmEmail">—</div>
+            <div id="bmPhone">—</div>
+            <div id="bmHours">—</div>
+            <div id="bmDesk">—</div>
+          </div>
+        </div>
+        <div>
+          <div id="bmAlert" class="alert"></div>
+          <form id="bmForm">
+            <div class="form-group">
+              <label>Topic</label>
+              <select id="bmTopic">
+                <option>Product information</option>
+                <option>Risk and suitability</option>
+                <option>Portfolio review</option>
+                <option>How to start investing</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Preferred contact</label>
+              <select id="bmPref">
+                <option value="email">Email</option>
+                <option value="phone">Phone call</option>
+                <option value="either">Either</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Message</label>
+              <textarea id="bmMsg" rows="3" placeholder="What would you like to know?"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Request manager contact</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Testimonials -->
+    <div class="section-card">
+      <h2>Investor testimonies</h2>
+      <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:1rem;">Experiences shared by clients who invested through the portal.</p>
+      <div id="testimonials" class="product-grid"></div>
+    </div>
+
+    <div class="section-card" id="bmInbox" style="display:none;">
+      <h2>Manager request inbox</h2>
+      <p style="font-size:0.9rem;color:var(--text-muted);">Owner view of contact-bank-manager requests.</p>
+      <div id="bmInboxList" style="max-height:300px;overflow-y:auto;"></div>
+    </div>
+
+    <!-- Admin book -->
+    <div class="section-card" id="investorBook" style="display:none;">
+      <h2>Investment portal — customer book</h2>
+      <div class="balance-cards" style="margin-bottom:1rem;">
+        <div class="balance-card"><div class="label">Investors</div><div class="amount" id="invCount" style="font-size:1.5rem;">0</div></div>
+        <div class="balance-card"><div class="label">Total AUM</div><div class="amount" id="invAum" style="font-size:1.3rem;">€0</div></div>
+        <div class="balance-card"><div class="label">Positions</div><div class="amount" id="invPos" style="font-size:1.5rem;">0</div></div>
+      </div>
+      <div style="overflow-x:auto;max-height:420px;">
+        <table class="tx-table">
+          <thead><tr><th>Investor</th><th>Email</th><th>Product</th><th>Amount</th><th>APY</th><th>Since</th></tr></thead>
+          <tbody id="invBookBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="investModal">
+    <div class="modal">
+      <button class="modal-close" onclick="document.getElementById('investModal').classList.remove('show')">×</button>
+      <h2 id="investTitle">Invest</h2>
+      <div id="investAlert" class="alert"></div>
+      <div id="investPreview" class="calc-box" style="margin-bottom:1rem;font-size:0.9rem;"></div>
+      <form id="investForm">
+        <input type="hidden" id="investProductId">
+        <div class="form-group">
+          <label>Amount (€) — minimum 50</label>
+          <input type="number" id="investAmount" required min="50" step="10" value="100">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Confirm investment</button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-bottom" style="border:none;">
+      © 2026 Eindhoven Trust Bank N.V. · Investment Portal · Capital at risk · Projected returns are estimates
+    </div>
+  </footer>
+
+  <script src="js/core.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    const user = requireAuth();
+    document.getElementById("navContainer").innerHTML = renderNav("invest");
+
+    function projectedReturn(principal, apy, months) {
+      const years = months / 12;
+      const profit = principal * (apy / 100) * years;
+      const total = principal + profit;
+      return {
+        principal,
+        profit: Math.round(profit * 100) / 100,
+        total: Math.round(total * 100) / 100,
+        months,
+        apy
+      };
+    }
+
+    function exampleLine(amount, apy, months) {
+      const r = projectedReturn(amount, apy, months);
+      return `Invest ${formatMoney(amount)} → projected value ${formatMoney(r.total)} in ${months} months (est. earnings ${formatMoney(r.profit)})`;
+    }
+
+    function renderHero() {
+      const allInv = JSON.parse(localStorage.getItem("mbe_investments") || "[]");
+      const ids = new Set(allInv.map(p => p.userId));
+      const aum = allInv.reduce((s, p) => s + (p.amount || 0), 0);
+      const avgApy = INVESTMENT_PRODUCTS.reduce((s, p) => s + p.apy, 0) / INVESTMENT_PRODUCTS.length;
+      document.getElementById("heroInvestors").textContent = ids.size || "0";
+      document.getElementById("heroAum").textContent = formatMoney(aum);
+      document.getElementById("heroPos").textContent = allInv.length;
+      document.getElementById("heroAvg").textContent = avgApy.toFixed(1) + "%";
+    }
+
+    function renderProducts() {
+      document.getElementById("products").innerHTML = INVESTMENT_PRODUCTS.map(p => {
+        const e1 = projectedReturn(100, p.apy, 12);
+        const e2 = projectedReturn(200, p.apy, 24);
+        return `
+          <div class="product-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${p.name}</strong>
+              <span class="badge ${p.risk==='Low'?'badge-success':p.risk==='Medium'?'badge-info':p.risk==='High'?'badge-warning':'badge-danger'}">${p.risk}</span>
+            </div>
+            <div style="font-size:0.82rem;color:var(--text-muted);">${p.type} portfolio</div>
+            <div class="apy">${p.apy}% <span style="font-size:0.85rem;font-weight:500;">APY</span></div>
+            <div class="earn-example">
+              <strong>Example:</strong> invest €100 at ${p.apy}% APY → projected value ${formatMoney(projectedReturn(100, p.apy, 12).total)} over 12 months<br>
+              <span style="color:var(--text-muted);">Est. earnings ${formatMoney(projectedReturn(100, p.apy, 12).profit)} · Not a guarantee</span>
+            </div>
+            <button class="btn btn-primary btn-sm" style="margin-top:auto;" onclick="openInvest('${p.id}','${p.name}',${p.apy})">Invest now</button>
+          </div>`;
+      }).join("");
+    }
+
+    function renderPortfolio() {
+      const pos = getInvestments(user.id);
+      const el = document.getElementById("portfolio");
+      if (!pos.length) {
+        el.innerHTML = '<p style="color:var(--text-muted);">You have no open investment positions. Select a product and confirm an allocation to build your portfolio.</p>';
+        return;
+      }
+      const total = pos.reduce((s, p) => s + p.amount, 0);
+      el.innerHTML = `<p style="margin-bottom:1rem;">Total invested: <strong>${formatMoney(total)}</strong></p>` +
+        pos.map(p => {
+          const yearProj = projectedReturn(p.amount, p.apy, 12);
+          return `
+          <div style="border:1px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:0.7rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;">
+            <div>
+              <strong>${p.productName}</strong>
+              <div style="font-size:0.85rem;color:var(--text-muted);">${p.apy}% APY · 12-month projected value ${formatMoney(yearProj.total)}</div>
+            </div>
+            <div style="font-size:1.25rem;font-weight:700;">${formatMoney(p.amount)}</div>
+            <button class="btn btn-secondary btn-sm" onclick="doWithdraw('${p.id}', ${p.amount})">Withdraw</button>
+          </div>`;
+        }).join("");
+    }
+
+    function renderTestimonials() {
+      const allInv = JSON.parse(localStorage.getItem("mbe_investments") || "[]");
+      const users = getUsers();
+      const quotes = [
+        "I started with a modest amount and kept contributing monthly. The portal makes it clear what I hold.",
+        "Suitability checks felt professional. I chose a medium-risk portfolio aligned with my horizon.",
+        "Seeing projected earnings before I invest helps me plan.",
+        "I diversified across two products. Tracking everything in one place is convenient.",
+        "Customer service helped me understand the risk classes before I committed.",
+        "I invest what I can afford. The return estimator is useful for comparing durations.",
+        "Clear statements and portfolio view. I prefer steady products over high risk.",
+        "Opened my investment account after completing the profile. Straightforward process."
+      ];
+      // Build testimonies from real investor users when available
+      const byUser = {};
+      allInv.forEach(p => {
+        if (!byUser[p.userId]) byUser[p.userId] = { amount: 0, products: [] };
+        byUser[p.userId].amount += p.amount || 0;
+        byUser[p.userId].products.push(p.productName);
+      });
+      const entries = Object.keys(byUser).slice(0, 8);
+      const html = entries.map((id, i) => {
+        const u = users.find(x => x.id === id);
+        const name = u ? (u.firstName + " " + (u.lastName ? u.lastName[0] + "." : "")) : "Investor";
+        const city = u && u.city ? u.city : "Netherlands";
+        const amt = byUser[id].amount;
+        const prod = byUser[id].products[0] || "Portfolio";
+        return `<div class="testimony">
+          “${quotes[i % quotes.length]}”
+          <div class="who">${name}</div>
+          <div class="meta">${city} · Invested ${formatMoney(amt)} · ${prod}</div>
+        </div>`;
+      }).join("");
+      document.getElementById("testimonials").innerHTML = html || '<p style="color:var(--text-muted);">Testimonials will appear as clients invest.</p>';
+    }
+
+    // Calculator
+    const calcProd = document.getElementById("calcProd");
+    calcProd.innerHTML = INVESTMENT_PRODUCTS.map(p => `<option value="${p.id}">${p.name} (${p.apy}%)</option>`).join("");
+    const tech = INVESTMENT_PRODUCTS.find(p => p.apy === 8.2) || INVESTMENT_PRODUCTS.find(p => p.id === "tech-growth");
+    if (tech) calcProd.value = tech.id;
+    function runCalc() {
+      const amt = parseFloat(document.getElementById("calcAmt").value) || 0;
+      const months = parseInt(document.getElementById("calcMonths").value, 10) || 1;
+      const prod = INVESTMENT_PRODUCTS.find(p => p.id === calcProd.value) || INVESTMENT_PRODUCTS[0];
+      const r = projectedReturn(amt, prod.apy, months);
+      document.getElementById("calcOut").innerHTML = `
+        <div class="calc-result-line"><span>You invest</span><strong>${formatMoney(r.principal)}</strong></div>
+        <div class="calc-result-line"><span>Projected earnings</span><strong>${formatMoney(r.profit)}</strong></div>
+        <div class="calc-result-line"><span>Projected value after ${months} months</span><strong>${formatMoney(r.total)}</strong></div>
+        <p style="font-size:0.75rem;color:var(--text-muted);margin-top:0.4rem;">Estimate using ${prod.apy}% APY. Not a guarantee.</p>`;
+    }
+    document.getElementById("calcAmt").addEventListener("input", runCalc);
+    document.getElementById("calcMonths").addEventListener("input", runCalc);
+    calcProd.addEventListener("change", runCalc);
+    runCalc();
+
+    function openInvest(id, name, apy) {
+      document.getElementById("investProductId").value = id;
+      document.getElementById("investTitle").textContent = "Invest in " + name;
+      const amt = parseFloat(document.getElementById("investAmount").value) || 100;
+      const r = projectedReturn(amt, apy, 12);
+      document.getElementById("investPreview").innerHTML =
+        `Invest <strong>${formatMoney(amt)}</strong> at <strong>${apy}% APY</strong> — projected value over 12 months: <strong>${formatMoney(r.total)}</strong> (est. earnings ${formatMoney(r.profit)}).`;
+      document.getElementById("investModal").classList.add("show");
+      window._currentApy = apy;
+    }
+    document.getElementById("investAmount").addEventListener("input", function() {
+      if (window._currentApy == null) return;
+      const amt = parseFloat(this.value) || 0;
+      const r = projectedReturn(amt, window._currentApy, 12);
+      document.getElementById("investPreview").innerHTML =
+        `Invest <strong>${formatMoney(amt)}</strong> at <strong>${window._currentApy}% APY</strong> — projected value over 12 months: <strong>${formatMoney(r.total)}</strong> (est. earnings ${formatMoney(r.profit)}).`;
+    });
+
+    document.getElementById("investForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const productId = document.getElementById("investProductId").value;
+      const gate = assessSuitability(user.id, productId);
+      if (!gate.allowed) {
+        const alertEl = document.getElementById("investAlert");
+        alertEl.className = "alert alert-error show";
+        alertEl.textContent = gate.reason;
+        return;
+      }
+      const result = invest(user.id, productId, document.getElementById("investAmount").value);
+      const alertEl = document.getElementById("investAlert");
+      if (result.success) {
+        alertEl.className = "alert alert-success show";
+        alertEl.textContent = "Investment confirmed. Your capital is now allocated to this product.";
+        setTimeout(() => {
+          document.getElementById("investModal").classList.remove("show");
+          alertEl.className = "alert";
+          renderPortfolio();
+          renderHero();
+          renderTestimonials();
+        }, 900);
+      } else {
+        alertEl.className = "alert alert-error show";
+        alertEl.textContent = result.message;
+      }
+    });
+
+    function doWithdraw(id, max) {
+      const amt = prompt("Amount to withdraw (max " + max + "):", max);
+      if (!amt) return;
+      const result = withdrawInvestment(user.id, id, amt);
+      alert(result.success ? "Withdrawal successful." : result.message);
+      renderPortfolio();
+      renderHero();
+    }
+
+    function loadComplianceUI() {
+      const profile = getInvestorProfile(user.id);
+      if (profile) {
+        document.getElementById("icClass").value = profile.clientClass || "Retail";
+        document.getElementById("icRisk").value = profile.riskTolerance || "Medium";
+        document.getElementById("icKnow").value = profile.knowledge || "Basic";
+        document.getElementById("icHorizon").value = profile.horizonYears || 5;
+        document.getElementById("icDisclose").checked = !!profile.acceptedRiskDisclosure;
+        document.getElementById("icProfileStatus").textContent = profile.suitabilityCompleted
+          ? ("Suitability completed · Risk " + profile.riskTolerance)
+          : "Profile not completed";
+      }
+    }
+    function saveComplianceProfile() {
+      if (!document.getElementById("icDisclose").checked) {
+        document.getElementById("compAlert").className = "alert alert-error show";
+        document.getElementById("compAlert").textContent = "Please accept the risk disclosure.";
+        return;
+      }
+      saveInvestorProfile(user.id, {
+        clientClass: document.getElementById("icClass").value,
+        riskTolerance: document.getElementById("icRisk").value,
+        knowledge: document.getElementById("icKnow").value,
+        horizonYears: document.getElementById("icHorizon").value,
+        suitabilityCompleted: true,
+        acceptedRiskDisclosure: true
+      });
+      document.getElementById("compAlert").className = "alert alert-success show";
+      document.getElementById("compAlert").textContent = "Suitability profile saved.";
+      loadComplianceUI();
+    }
+
+    if (user.isAdmin) {
+      document.getElementById("bmInbox").style.display = "block";
+      document.getElementById("bmInboxList").innerHTML = getManagerRequests().slice(0, 20).map(r =>
+        `<div style="border:1px solid var(--border);border-radius:8px;padding:0.6rem;margin-bottom:0.4rem;font-size:0.85rem;">
+          <strong>${r.customerName}</strong> · ${r.topic} · <span class="badge badge-info">${r.status}</span><br>
+          ${r.message || ""}<br>
+          <span style="color:var(--text-muted);">${r.email} · ${r.preferred} · ${formatDate(r.createdAt)}</span>
+        </div>`
+      ).join("") || '<p style="color:var(--text-muted);">No requests yet.</p>';
+      document.getElementById("investorBook").style.display = "block";
+      const allInv = JSON.parse(localStorage.getItem("mbe_investments") || "[]");
+      const users = getUsers();
+      let aum = 0;
+      document.getElementById("invBookBody").innerHTML = allInv.map(p => {
+        aum += p.amount || 0;
+        const u = users.find(x => x.id === p.userId);
+        return `<tr>
+          <td>${u ? u.firstName + " " + u.lastName : p.userId}</td>
+          <td>${u ? u.email : "—"}</td>
+          <td>${p.productName}</td>
+          <td>${formatMoney(p.amount)}</td>
+          <td>${p.apy}%</td>
+          <td>${p.createdAt ? formatDate(p.createdAt) : "—"}</td>
+        </tr>`;
+      }).join("") || '<tr><td colspan="6">No positions</td></tr>';
+      document.getElementById("invCount").textContent = new Set(allInv.map(p => p.userId)).size;
+      document.getElementById("invAum").textContent = formatMoney(aum);
+      document.getElementById("invPos").textContent = allInv.length;
+    }
+
+
+    (function(){
+      const m = getBankManager();
+      document.getElementById("bmName").textContent = m.name;
+      document.getElementById("bmTitle").textContent = m.title + " · " + m.team;
+      document.getElementById("bmEmail").textContent = "Email: " + m.email;
+      document.getElementById("bmPhone").textContent = "Phone: " + m.phone;
+      document.getElementById("bmHours").textContent = "Hours: " + m.hours;
+      document.getElementById("bmDesk").textContent = m.desk;
+      document.getElementById("bmForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+        const r = requestManagerContact(user.id, {
+          topic: document.getElementById("bmTopic").value,
+          preferred: document.getElementById("bmPref").value,
+          message: document.getElementById("bmMsg").value
+        });
+        const a = document.getElementById("bmAlert");
+        a.className = r.success ? "alert alert-success show" : "alert alert-error show";
+        a.textContent = r.success
+          ? "Request sent to " + r.manager.name + ". You will be contacted during business hours."
+          : r.message;
+        if (r.success) this.reset();
+      });
+    })();
+
+    loadComplianceUI();
+    renderHero();
+    renderProducts();
+    renderPortfolio();
+    renderTestimonials();
+  </script>
+</body>
+</html>

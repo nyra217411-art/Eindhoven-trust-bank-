@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Foreign Exchange & Interbank | Eindhoven Trust Bank</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="navContainer"></div>
+
+  <div class="dashboard">
+    <div class="dashboard-header">
+      <div>
+        <h1>Foreign Exchange & Interbank</h1>
+        <p class="welcome">Three-rail system · FX · Instant / SEPA / SWIFT · BIC <span class="iban-display" id="bicCode">ETBUNL2A</span></p>
+      </div>
+    </div>
+
+    <div class="balance-cards" id="fxWallets"></div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;" class="fx-grid">
+
+      <!-- FX Rates -->
+      <div class="section-card">
+        <h2>Live FX Board (EUR base)</h2>
+        <div style="overflow-x:auto;">
+          <table class="tx-table" id="fxBoard"></table>
+        </div>
+        <p style="font-size:0.78rem;color:var(--text-muted);margin-top:0.6rem;">Indicative mid-market reference rates. A 0.5% spread applies on conversion.</p>
+      </div>
+
+      <!-- Currency Exchange -->
+      <div class="section-card">
+        <h2>Currency Exchange</h2>
+        <div id="fxAlert" class="alert"></div>
+        <form id="fxForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label>From</label>
+              <select id="fxFrom"></select>
+            </div>
+            <div class="form-group">
+              <label>To</label>
+              <select id="fxTo"></select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Amount</label>
+            <input type="number" id="fxAmount" required min="0.01" step="0.01" placeholder="0.00">
+          </div>
+          <div id="fxPreview" style="font-size:0.9rem;color:var(--text-muted);margin-bottom:0.8rem;"></div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Execute Exchange</button>
+        </form>
+      </div>
+
+      <!-- Interbank Payment -->
+      <div class="section-card" style="grid-column:1/-1;">
+        <h2>Interbank Payment (SEPA / SWIFT)</h2>
+        <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:1rem;">
+          Send funds via interbank networks. SEPA for European Economic Area · SWIFT / correspondent banking for the rest of the world.
+          Our BIC: <strong class="iban-display">ETBUNL2A</strong>
+        </p>
+        <div id="ibAlert" class="alert"></div>
+        <form id="ibForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Beneficiary name</label>
+              <input type="text" id="ibName" required placeholder="Full legal name">
+            </div>
+            <div class="form-group">
+              <label>Beneficiary IBAN / Account</label>
+              <input type="text" id="ibIban" required placeholder="IBAN or account number">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>BIC / SWIFT</label>
+              <input type="text" id="ibBic" placeholder="e.g. INGBNL2A" list="bicList">
+              <datalist id="bicList"></datalist>
+            </div>
+            <div class="form-group">
+              <label>Beneficiary bank</label>
+              <input type="text" id="ibBank" placeholder="Bank name">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Country (ISO)</label>
+              <input type="text" id="ibCountry" maxlength="2" placeholder="NL" style="text-transform:uppercase;">
+            </div>
+            <div class="form-group">
+              <label>Currency</label>
+              <select id="ibCurrency"></select>
+            </div>
+            <div class="form-group">
+              <label>Amount</label>
+              <input type="number" id="ibAmount" required min="0.01" step="0.01">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Payment reference</label>
+              <input type="text" id="ibRef" placeholder="Invoice / remittance info">
+            </div>
+            <div class="form-group">
+              <label>Transaction PIN</label>
+              <input type="password" id="ibPin" maxlength="6" placeholder="If configured">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Send Interbank Payment</button>
+        </form>
+      </div>
+
+      <!-- Correspondent directory -->
+      <div class="section-card" style="grid-column:1/-1;">
+        <h2>Correspondent & Partner Banks</h2>
+        <div style="overflow-x:auto;">
+          <table class="tx-table">
+            <thead>
+              <tr><th>Institution</th><th>BIC</th><th>Country</th><th>City</th><th></th></tr>
+            </thead>
+            <tbody id="bankDir"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <h4>Eindhoven Trust Bank</h4>
+        <p>Stratumseind 1<br>5611 EU Eindhoven<br>Netherlands<br>BIC: ETBUNL2A</p>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <p>+31 40 123 4567<br>support@eindhoventrustbank.nl</p>
+      </div>
+      <div>
+        <h4>Security</h4>
+        <p>Never share your password or PIN.<br>Always log out after your session.</p>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 Eindhoven Trust Bank. All rights reserved.</div>
+  </footer>
+
+  <script src="js/core.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    const user = requireAuth();
+    document.getElementById("navContainer").innerHTML = renderNav("fx");
+    document.getElementById("bicCode").textContent = MBE_BIC;
+
+    const codes = Object.keys(FX_RATES);
+    function fillSelect(sel, preferred) {
+      sel.innerHTML = codes.map(c => `<option value="${c}" ${c===preferred?"selected":""}>${c} – ${FX_RATES[c].name}</option>`).join("");
+    }
+    fillSelect(document.getElementById("fxFrom"), "EUR");
+    fillSelect(document.getElementById("fxTo"), "USD");
+    fillSelect(document.getElementById("ibCurrency"), "EUR");
+
+    function renderWallets() {
+      const bal = getMultiCurrencyBalances(user.id);
+      const el = document.getElementById("fxWallets");
+      const entries = Object.entries(bal).filter(([,v]) => v && Math.abs(v) > 0.001);
+      if (entries.length === 0) {
+        el.innerHTML = `<div class="balance-card primary"><div class="label">EUR Available</div><div class="amount">${formatMoney(user.balance)}</div><div class="meta">Primary account</div></div>`;
+        return;
+      }
+      el.innerHTML = entries.map(([code, val]) => {
+        const meta = FX_RATES[code] || { symbol: code, name: code };
+        const isEur = code === "EUR";
+        return `<div class="balance-card ${isEur?"primary":""}">
+          <div class="label">${code} · ${meta.name}</div>
+          <div class="amount">${isEur ? formatMoney(val) : meta.symbol + " " + Number(val).toLocaleString("en", {maximumFractionDigits:2})}</div>
+          <div class="meta">FX wallet</div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderBoard() {
+      const tbody = codes.filter(c => c !== "EUR").map(c => {
+        const r = FX_RATES[c];
+        return `<tr>
+          <td><strong>${c}</strong> ${r.name}</td>
+          <td>${r.rate}</td>
+          <td>${(1/r.rate).toFixed(6)}</td>
+        </tr>`;
+      }).join("");
+      document.getElementById("fxBoard").innerHTML = `
+        <thead><tr><th>Currency</th><th>EUR → FX</th><th>FX → EUR</th></tr></thead>
+        <tbody>${tbody}</tbody>`;
+    }
+
+    function updatePreview() {
+      const from = document.getElementById("fxFrom").value;
+      const to = document.getElementById("fxTo").value;
+      const amount = parseFloat(document.getElementById("fxAmount").value);
+      const el = document.getElementById("fxPreview");
+      if (!amount || from === to) { el.textContent = ""; return; }
+      const conv = convertCurrency(amount, from, to);
+      if (!conv) { el.textContent = ""; return; }
+      const fee = Math.round(conv.converted * 0.005 * 100) / 100;
+      const net = Math.round((conv.converted - fee) * 100) / 100;
+      el.textContent = `Rate ${conv.rate.toFixed(4)} · Gross ${net + fee} ${to} · Spread ~${fee} ${to} · You receive ~${net} ${to}`;
+    }
+    document.getElementById("fxAmount").addEventListener("input", updatePreview);
+    document.getElementById("fxFrom").addEventListener("change", updatePreview);
+    document.getElementById("fxTo").addEventListener("change", updatePreview);
+
+    document.getElementById("fxForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const result = exchangeCurrency(user.id,
+        document.getElementById("fxFrom").value,
+        document.getElementById("fxTo").value,
+        document.getElementById("fxAmount").value);
+      const a = document.getElementById("fxAlert");
+      a.className = result.success ? "alert alert-success show" : "alert alert-error show";
+      a.textContent = result.success
+        ? `Exchanged successfully. Credited ${result.credited} (spread ${result.fee}).`
+        : result.message;
+      if (result.success) {
+        renderWallets();
+        this.reset();
+        fillSelect(document.getElementById("fxFrom"), "EUR");
+        fillSelect(document.getElementById("fxTo"), "USD");
+      }
+    });
+
+    // Interbank
+    const dir = getBankDirectory();
+    document.getElementById("bicList").innerHTML = dir.map(b => `<option value="${b.bic}">${b.name}</option>`).join("");
+    document.getElementById("bankDir").innerHTML = dir.map(b => `
+      <tr>
+        <td>${b.name}</td>
+        <td class="iban-display">${b.bic}</td>
+        <td>${b.country}</td>
+        <td>${b.city}</td>
+        <td><button type="button" class="btn btn-secondary btn-sm" onclick="useBank('${b.bic}','${b.name}','${b.country}')">Use</button></td>
+      </tr>
+    `).join("");
+
+    window.useBank = function(bic, name, country) {
+      document.getElementById("ibBic").value = bic;
+      document.getElementById("ibBank").value = name;
+      document.getElementById("ibCountry").value = country;
+    };
+
+    document.getElementById("ibForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const result = interbankTransfer(user.id, {
+        beneficiaryName: document.getElementById("ibName").value,
+        iban: document.getElementById("ibIban").value.trim(),
+        bic: document.getElementById("ibBic").value.trim(),
+        bankName: document.getElementById("ibBank").value,
+        country: document.getElementById("ibCountry").value.trim().toUpperCase(),
+        amount: document.getElementById("ibAmount").value,
+        currency: document.getElementById("ibCurrency").value,
+        reference: document.getElementById("ibRef").value,
+        pin: document.getElementById("ibPin").value
+      });
+      const a = document.getElementById("ibAlert");
+      a.className = result.success ? "alert alert-success show" : "alert alert-error show";
+      a.textContent = result.success
+        ? `Payment sent via ${result.network}. Total debited ${formatMoney(result.total)} (fee ${formatMoney(result.fee)}).`
+        : result.message;
+      if (result.success) {
+        renderWallets();
+        this.reset();
+      }
+    });
+
+    renderWallets();
+    renderBoard();
+  </script>
+  <style>
+    @media (max-width: 768px) { .fx-grid { grid-template-columns: 1fr !important; } }
+  </style>
+</body>
+</html>

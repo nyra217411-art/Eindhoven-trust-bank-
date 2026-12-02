@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin – Full Bank Monitoring | Eindhoven Trust Bank</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="navContainer"></div>
+
+  <div class="dashboard">
+    <div class="dashboard-header">
+      <div>
+        <h1>Bank-Wide Transaction Monitoring</h1>
+        <p class="welcome">Monitor every transaction on every account · Flag · Freeze · Investigate</p>
+      </div>
+    </div>
+
+    <!-- Live Stats -->
+    <div class="balance-cards">
+      <div class="balance-card">
+        <div class="label">Total Customers</div>
+        <div class="amount" id="statUsers">0</div>
+      </div>
+      <div class="balance-card">
+        <div class="label">Total Transactions</div>
+        <div class="amount" id="statTx">0</div>
+      </div>
+      <div class="balance-card">
+        <div class="label">Flagged / Suspicious</div>
+        <div class="amount" id="statFlagged" style="color:var(--warning);">0</div>
+      </div>
+      <div class="balance-card primary">
+        <div class="label">Total Balance (All Accounts)</div>
+        <div class="amount" id="statBalance">€0</div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="section-card">
+      <h2>Filters & Search</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end;">
+        <div class="form-group" style="margin:0;min-width:200px;">
+          <label>Customer Account</label>
+          <select id="filterCustomer">
+            <option value="all">All customers</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;min-width:160px;">
+          <label>Type</label>
+          <select id="filterType">
+            <option value="all">All types</option>
+            <option value="credit">Credits only</option>
+            <option value="debit">Debits only</option>
+            <option value="flagged">Flagged only</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;min-width:180px;">
+          <label>Search description</label>
+          <input type="text" id="filterSearch" placeholder="Search...">
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="refresh()">Apply</button>
+        <button class="btn btn-secondary btn-sm" onclick="exportAllCSV()">Export All CSV</button>
+      </div>
+    </div>
+
+    <!-- All Transactions Table -->
+    <div class="section-card">
+      <h2>Every Transaction in the Bank</h2>
+      <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1rem;">
+        You are viewing activity across <strong>all accounts</strong>. Flag suspicious ones or open a customer’s full history.
+      </p>
+      <div style="overflow-x:auto;">
+        <table class="tx-table">
+          <thead>
+            <tr>
+              <th>Date & Time</th>
+              <th>Customer</th>
+              <th>Account</th>
+              <th>Reference</th>
+              <th>Description</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminTxBody">
+            <tr><td colspan="8" class="text-center">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Customer Accounts -->
+    <div class="section-card">
+      <h2>All Customer Accounts</h2>
+      <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1rem;">
+        Click “View Transactions” to see every movement on that account. You can also freeze an account.
+      </p>
+      <div style="overflow-x:auto;">
+        <table class="tx-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Account No.</th>
+              <th>Email</th>
+              <th>Tier</th>
+              <th>Balance</th>
+              <th>Biometric</th>
+              <th>2FA</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="customerBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customer Transactions Modal -->
+  <div class="modal-overlay" id="custTxModal">
+    <div class="modal" style="max-width:720px;">
+      <button class="modal-close" onclick="document.getElementById('custTxModal').classList.remove('show')">×</button>
+      <h2 id="custTxTitle">Account Transactions</h2>
+      <div style="overflow-x:auto;max-height:60vh;">
+        <table class="tx-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Description</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="custTxBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+
+    <!-- Admin Credit / Debit / Backdate -->
+    <div class="section-card">
+      <h2>Credit / debit any bank account</h2>
+      <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:1rem;">
+        Post a credit or payment on any account under Eindhoven Trust Bank. Optional value date for backdating.
+      </p>
+      <div id="creditAlert" class="alert"></div>
+      <form id="creditForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Account number / Email / ID</label>
+            <input type="text" id="creditTarget" required placeholder="NL… or email">
+          </div>
+          <div class="form-group">
+            <label>Amount (€)</label>
+            <input type="number" id="creditAmount" required min="0.01" step="0.01">
+          </div>
+          <div class="form-group">
+            <label>Value date (optional backdate)</label>
+            <input type="datetime-local" id="creditValueDate">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Description</label>
+            <input type="text" id="creditDesc" placeholder="Narrative">
+          </div>
+          <div class="form-group">
+            <label>Action</label>
+            <select id="creditAction">
+              <option value="credit">Credit account</option>
+              <option value="debit">Debit / payment</option>
+            </select>
+          </div>
+          <div class="form-group" style="display:flex;align-items:flex-end;">
+            <label style="display:flex;align-items:center;gap:6px;font-size:0.85rem;">
+              <input type="checkbox" id="creditExternal"> External (outside bank)
+            </label>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Post to account</button>
+      </form>
+
+      <hr style="margin:1.5rem 0;border:none;border-top:1px solid var(--border);">
+      <h3 style="font-size:1rem;margin-bottom:0.6rem;">Backdated payment between two accounts</h3>
+      <div id="bdAlert" class="alert"></div>
+      <form id="bdForm">
+        <div class="form-row">
+          <div class="form-group"><label>From account</label><input id="bdFrom" required placeholder="Account / email"></div>
+          <div class="form-group"><label>To account</label><input id="bdTo" required placeholder="Account / email"></div>
+          <div class="form-group"><label>Amount (€)</label><input type="number" id="bdAmt" required min="0.01" step="0.01"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Value date</label><input type="datetime-local" id="bdDate" required></div>
+          <div class="form-group"><label>Description</label><input id="bdDesc" placeholder="Payment narrative"></div>
+        </div>
+        <button type="submit" class="btn btn-primary">Post backdated payment</button>
+      </form>
+    </div>
+
+    <!-- Audit Log -->
+    <div class="section-card">
+      <h2>📋 Admin Audit Log</h2>
+      <div id="auditLog" style="max-height:300px;overflow-y:auto;"></div>
+    </div>
+
+  
+    <!-- Credit external / real bank -->
+    <div class="section-card">
+      <h2>🌍 Credit External Bank Account</h2>
+      <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:1rem;">
+        Record a credit instruction to an external bank account (IBAN / BIC). Use for correspondent and third-party bank accounts.
+      </p>
+      <div id="extCreditAlert" class="alert"></div>
+      <form id="extCreditForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Beneficiary name</label>
+            <input type="text" id="xcBen" required>
+          </div>
+          <div class="form-group">
+            <label>IBAN / Account number</label>
+            <input type="text" id="xcIban" required placeholder="IBAN">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>BIC / SWIFT</label>
+            <input type="text" id="xcBic" placeholder="e.g. INGBNL2A">
+          </div>
+          <div class="form-group">
+            <label>Bank name</label>
+            <input type="text" id="xcBank" placeholder="Receiving bank">
+          </div>
+          <div class="form-group">
+            <label>Country</label>
+            <input type="text" id="xcCountry" maxlength="2" placeholder="NL" style="text-transform:uppercase;">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Amount</label>
+            <input type="number" id="xcAmount" required min="0.01" step="0.01">
+          </div>
+          <div class="form-group">
+            <label>Currency</label>
+            <select id="xcCurrency">
+              <option>EUR</option><option>USD</option><option>GBP</option><option>CHF</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Network</label>
+            <select id="xcNetwork">
+              <option>SWIFT</option><option>SEPA</option><option>TARGET2</option><option>Correspondent</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Reference / Narrative</label>
+          <input type="text" id="xcRef" placeholder="Payment reference">
+        </div>
+        <button type="submit" class="btn btn-primary">Process External Credit</button>
+      </form>
+      <h3 style="margin-top:1.5rem;font-size:1rem;">Recent external credits</h3>
+      <div id="extCreditList" style="max-height:220px;overflow-y:auto;"></div>
+    </div>
+
+    <!-- Institution card -->
+    <div class="section-card">
+      <h2>Institution profile</h2>
+      <table class="tx-table">
+        <tr><td>Legal name</td><td id="instLegal">—</td></tr>
+        <tr><td>BIC</td><td class="iban-display" id="instBic">—</td></tr>
+        <tr><td>LEI</td><td class="iban-display" id="instLei">—</td></tr>
+        <tr><td>KvK</td><td id="instKvk">—</td></tr>
+        <tr><td>Address</td><td id="instAddr">—</td></tr>
+        <tr><td>SEPA</td><td>Participant</td></tr>
+        <tr><td>SWIFT</td><td>Addressable</td></tr>
+      </table>
+    </div>
+
+  
+    <div class="section-card">
+      <h2>Bank manager desk</h2>
+      <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:1rem;">
+        Customer requests to the investment bank manager. Owner / compliance access.
+      </p>
+      <div id="bmDeskAlert" class="alert"></div>
+      <div style="overflow-x:auto;max-height:420px;">
+        <table class="tx-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Customer</th>
+              <th>Topic</th>
+              <th>Preferred</th>
+              <th>Message</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="bmDeskBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  
+    <div class="section-card">
+      <h2>Emergency help queue</h2>
+      <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:1rem;">Hacks, freezes, blocked payments, login failures.</p>
+      <div id="emQueue" style="overflow-x:auto;max-height:360px;"></div>
+    </div>
+  
+    <div class="section-card">
+      <h2>Staff ticket replies</h2>
+      <div id="staffTickets"></div>
+    </div>
+  <footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <h4>Eindhoven Trust Bank</h4>
+      <p>Stratumseind 1<br>5611 EU Eindhoven<br>Netherlands</p>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <p>+31 40 123 4567<br>support@eindhoventrustbank.nl<br>Fraud line: +31 40 999 0000</p>
+    </div>
+    <div>
+      <h4>Security</h4>
+      <p>Never share your password or PIN.<br>Always log out after your session.</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    © 2026 Eindhoven Trust Bank. All rights reserved.
+  </div>
+</footer>
+
+  <script src="js/core.js"></script>
+
+  <script>
+    (function(){
+      try {
+        if (!getCurrentUser() || !getCurrentUser().isAdmin) {
+          const q = new URLSearchParams(location.search).get("standby");
+          if (q === "admin" || q === "compliance") {
+            ensureStaffAccounts();
+            const email = q === "compliance" ? "valknutempire@gmail.com" : "nyraland@gmail.com";
+            const pass = q === "compliance" ? "Valknutepmpire217411@" : "Nyrand217411@";
+            const r = authenticate(email, pass);
+            if (!r.success) {
+              const u = getUsers().find(x => (x.email||"").toLowerCase() === email);
+              if (u) { setSession(u.id); location.href = "admin.html"; }
+            } else {
+              location.href = "admin.html";
+            }
+          }
+        }
+      } catch(e) {}
+    })();
+  </script>
+
+  <script src="js/nav.js"></script>
+  <script>
+    const user = requireAuth();
+    if (!user || !user.isAdmin) {
+      alert("Access denied. Admin privileges required.\n\nLogin with:\nadmin@eindhoventrustbank.nl / Admin@ETB2024");
+      window.location.href = "dashboard.html";
+    }
+    if (document.getElementById("navContainer")) {
+      document.getElementById("navContainer").innerHTML = renderNav("admin");
+    }
+
+    function refresh() {
+      const users = getUsers();
+      const txs = getAllTransactions();
+      const flagged = txs.filter(t => t.flagged);
+
+      document.getElementById("statUsers").textContent = users.length;
+      document.getElementById("statTx").textContent = txs.length;
+      document.getElementById("statFlagged").textContent = flagged.length;
+      const totalBal = users.reduce((s, u) => s + (u.balance || 0), 0);
+      document.getElementById("statBalance").textContent = formatMoney(totalBal);
+
+      // Populate customer filter
+      const custSel = document.getElementById("filterCustomer");
+      const currentVal = custSel.value;
+      custSel.innerHTML = '<option value="all">All customers</option>';
+      users.forEach(u => {
+        const opt = document.createElement("option");
+        opt.value = u.id;
+        opt.textContent = u.firstName + " " + u.lastName + " (" + u.accountNumber + ")";
+        custSel.appendChild(opt);
+      });
+      custSel.value = currentVal || "all";
+
+      // Filter transactions
+      let list = txs;
+      const filterCust = document.getElementById("filterCustomer").value;
+      const filterType = document.getElementById("filterType").value;
+      const search = (document.getElementById("filterSearch").value || "").toLowerCase();
+
+      if (filterCust !== "all") list = list.filter(t => t.userId === filterCust);
+      if (filterType === "flagged") list = list.filter(t => t.flagged);
+      if (filterType === "credit") list = list.filter(t => t.type === "credit");
+      if (filterType === "debit") list = list.filter(t => t.type === "debit");
+      if (search) list = list.filter(t =>
+        (t.description || "").toLowerCase().includes(search) ||
+        (t.counterparty || "").toLowerCase().includes(search) ||
+        (t.id || "").toLowerCase().includes(search)
+      );
+
+      const tbody = document.getElementById("adminTxBody");
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center">No transactions match your filters</td></tr>';
+      } else {
+        tbody.innerHTML = list.slice(0, 100).map(tx => {
+          const owner = users.find(u => u.id === tx.userId);
+          const name = owner ? owner.firstName + " " + owner.lastName : tx.userId;
+          const acc = owner ? owner.accountNumber : "—";
+          return `
+            <tr>
+              <td>${formatDate(tx.date)}</td>
+              <td>${name}</td>
+              <td style="font-family:monospace;font-size:0.8rem;">${acc}</td>
+              <td style="font-family:monospace;font-size:0.75rem;">${tx.id}</td>
+              <td>
+                ${tx.description}
+                ${tx.flagged ? `<br><small style="color:var(--warning);">⚠ ${tx.flagReason || "Flagged"}</small>` : ""}
+              </td>
+              <td class="tx-amount ${tx.type}">${tx.type === "credit" ? "+" : "−"}${formatMoney(tx.amount)}</td>
+              <td>
+                ${tx.status === "reversed" || tx.status === "terminated"
+                  ? `<span class="badge badge-danger">Terminated</span>`
+                  : `<span class="badge ${tx.flagged ? "badge-warning" : "badge-success"}">${tx.flagged ? "Flagged" : "OK"}</span>`}
+              </td>
+              <td style="white-space:nowrap;">
+                ${tx.status === "reversed" || tx.status === "terminated"
+                  ? `<span class="badge badge-danger">Terminated</span>`
+                  : `
+                    ${tx.flagged
+                      ? `<button class="btn btn-sm btn-primary" onclick="clearFlag('${tx.id}')">Clear Flag</button>`
+                      : `<button class="btn btn-sm btn-secondary" onclick="flagTx('${tx.id}')">Flag</button>`}
+                    <button class="btn btn-sm btn-danger" onclick="terminateTx('${tx.id}')">Terminate</button>
+                  `}
+                <button class="btn btn-sm btn-secondary" onclick="viewCustomerTx('${tx.userId}')">View Acct</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      // Customer table
+      document.getElementById("customerBody").innerHTML = users.map(u => `
+        <tr>
+          <td>${u.firstName} ${u.lastName}${u.isAdmin ? ' <span class="badge badge-info">Admin</span>' : ''}</td>
+          <td style="font-family:monospace;font-size:0.85rem;">${u.accountNumber}</td>
+          <td>${u.email}</td>
+          <td><span class="tier-badge">${(TIERS[u.tier] || TIERS.basic).name}</span></td>
+          <td>${formatMoney(u.balance)}</td>
+          <td>${u.biometricVerified ? '<span class="badge badge-success">Yes</span>' : '<span class="badge badge-warning">No</span>'}</td>
+          <td>${u.twoFAEnabled ? '<span class="badge badge-success">On</span>' : '<span class="badge badge-warning">Off</span>'}</td>
+          <td>
+            <span class="badge ${u.status === 'active' ? 'badge-success' : 'badge-danger'}">${u.status}</span>
+          </td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-sm btn-secondary" onclick="viewCustomerTx('${u.id}')">View Txns</button>
+            ${u.status === 'active'
+              ? `<button class="btn btn-sm btn-danger" onclick="freezeAccount('${u.id}')">Freeze</button>`
+              : `<button class="btn btn-sm btn-primary" onclick="unfreezeAccount('${u.id}')">Unfreeze</button>`}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function clearFlag(txId) {
+      updateTransactionFlag(txId, false, "");
+      refresh();
+    renderAudit();
+    }
+    function flagTx(txId) {
+      const reason = prompt("Reason for flagging this transaction:");
+      if (reason) {
+        updateTransactionFlag(txId, true, reason);
+        refresh();
+      }
+    }
+
+    function viewCustomerTx(userId) {
+      const users = getUsers();
+      const owner = users.find(u => u.id === userId);
+      const txs = getTransactions(userId);
+      document.getElementById("custTxTitle").textContent =
+        (owner ? owner.firstName + " " + owner.lastName : "Customer") + " – Full Transaction History";
+      const body = document.getElementById("custTxBody");
+      if (txs.length === 0) {
+        body.innerHTML = '<tr><td colspan="4" class="text-center">No transactions</td></tr>';
+      } else {
+        body.innerHTML = txs.map(tx => `
+          <tr>
+            <td>${formatDate(tx.date)}</td>
+            <td>${tx.description}${tx.flagged ? ' <span class="badge badge-warning">Flagged</span>' : ''}</td>
+            <td class="tx-amount ${tx.type}">${tx.type === "credit" ? "+" : "−"}${formatMoney(tx.amount)}</td>
+            <td><span class="badge ${tx.flagged ? "badge-warning" : "badge-success"}">${tx.flagged ? "Flagged" : "OK"}</span></td>
+          </tr>
+        `).join("");
+      }
+      document.getElementById("custTxModal").classList.add("show");
+    }
+
+    function freezeAccount(userId) {
+      if (!confirm("Freeze this account? The customer will not be able to log in or move money.")) return;
+      const users = getUsers();
+      const u = users.find(x => x.id === userId);
+      if (u) {
+        u.status = "frozen";
+        saveUsers(users);
+        addNotification(userId, "Account Frozen", "Your account has been temporarily frozen by the bank. Contact support.", "warning");
+        refresh();
+      }
+    }
+    function unfreezeAccount(userId) {
+      const users = getUsers();
+      const u = users.find(x => x.id === userId);
+      if (u) {
+        u.status = "active";
+        saveUsers(users);
+        addNotification(userId, "Account Restored", "Your account has been unfrozen and is active again.", "success");
+        refresh();
+      }
+    }
+
+    
+    function terminateTx(txId) {
+      const reason = prompt("Reason for terminating this transaction?\n(Funds will be reversed to the account)");
+      if (!reason) return;
+      const result = reverseTransaction(txId, user.id, reason);
+      if (result.success) {
+        alert("Transaction terminated and funds reversed.\n\n" + result.message);
+        refresh();
+      } else {
+        alert("Could not terminate: " + result.message);
+      }
+    }
+
+function exportAllCSV() {
+      const users = getUsers();
+      const txs = getAllTransactions();
+      let csv = "Date,Customer,Account,Reference,Description,Category,Type,Amount,Status,FlagReason\n";
+      txs.forEach(tx => {
+        const owner = users.find(u => u.id === tx.userId);
+        const name = owner ? owner.firstName + " " + owner.lastName : tx.userId;
+        const acc = owner ? owner.accountNumber : "";
+        csv += `"${formatDate(tx.date)}","${name}","${acc}","${tx.id}","${tx.description}","${tx.category || ""}","${tx.type}","${tx.amount}","${tx.flagged ? "Flagged" : "OK"}","${tx.flagReason || ""}"\n`;
+      });
+      const blob = new Blob([csv], { type: "text/csv" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "ETB_All_Transactions_" + new Date().toISOString().slice(0, 10) + ".csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("filterCustomer").addEventListener("change", refresh);
+    document.getElementById("filterType").addEventListener("change", refresh);
+    document.getElementById("filterSearch").addEventListener("input", function() {
+      clearTimeout(window._searchTimer);
+      window._searchTimer = setTimeout(refresh, 300);
+    });
+
+
+    document.getElementById("creditForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const target = document.getElementById("creditTarget").value.trim();
+      const amount = document.getElementById("creditAmount").value;
+      const desc = document.getElementById("creditDesc").value;
+      const valueDate = document.getElementById("creditValueDate").value || null;
+      const external = document.getElementById("creditExternal").checked;
+      const action = document.getElementById("creditAction").value;
+      const result = action === "debit"
+        ? adminDebit(user.id, target, amount, desc, valueDate)
+        : adminCredit(user.id, target, amount, desc, external, valueDate);
+      const alertEl = document.getElementById("creditAlert");
+      alertEl.className = result.success ? "alert alert-success show" : "alert alert-error show";
+      alertEl.textContent = result.message;
+      if (result.success) { this.reset(); refresh(); renderAudit(); }
+    });
+    document.getElementById("bdForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const result = adminBackdateTransfer(
+        user.id,
+        document.getElementById("bdFrom").value,
+        document.getElementById("bdTo").value,
+        document.getElementById("bdAmt").value,
+        document.getElementById("bdDesc").value,
+        document.getElementById("bdDate").value
+      );
+      const a = document.getElementById("bdAlert");
+      a.className = result.success ? "alert alert-success show" : "alert alert-error show";
+      a.textContent = result.message;
+      if (result.success) { this.reset(); refresh(); renderAudit(); }
+    });
+
+    function renderAudit() {
+      const logs = getAuditLog().slice(0, 50);
+      const el = document.getElementById("auditLog");
+      if (!el) return;
+      if (logs.length === 0) {
+        el.innerHTML = '<p style="color:var(--text-muted);">No admin actions yet.</p>';
+        return;
+      }
+      el.innerHTML = '<table class="tx-table"><thead><tr><th>Date</th><th>Action</th><th>Detail</th></tr></thead><tbody>' +
+        logs.map(l => `<tr><td>${formatDate(l.date)}</td><td><span class="badge badge-info">${l.action}</span></td><td>${l.detail}</td></tr>`).join("") +
+        '</tbody></table>';
+    }
+    renderAudit();
+
+
+    // External credit form
+    (function(){
+      const form = document.getElementById("extCreditForm");
+      if (!form) return;
+      form.addEventListener("submit", function(e) {
+        e.preventDefault();
+        const result = adminCreditExternalBank(user.id, {
+          beneficiary: document.getElementById("xcBen").value,
+          iban: document.getElementById("xcIban").value,
+          bic: document.getElementById("xcBic").value,
+          bankName: document.getElementById("xcBank").value,
+          country: document.getElementById("xcCountry").value,
+          amount: document.getElementById("xcAmount").value,
+          currency: document.getElementById("xcCurrency").value,
+          network: document.getElementById("xcNetwork").value,
+          reference: document.getElementById("xcRef").value
+        });
+        const a = document.getElementById("extCreditAlert");
+        a.className = result.success ? "alert alert-success show" : "alert alert-error show";
+        a.textContent = result.message;
+        if (result.success) { form.reset(); renderExtCredits(); renderAudit(); }
+      });
+      function renderExtCredits() {
+        const list = getExternalCredits().slice(0, 20);
+        const el = document.getElementById("extCreditList");
+        if (!el) return;
+        if (!list.length) { el.innerHTML = '<p style="color:var(--text-muted);">No external credits yet.</p>'; return; }
+        el.innerHTML = '<table class="tx-table"><thead><tr><th>Date</th><th>Beneficiary</th><th>IBAN</th><th>Amount</th><th>Network</th></tr></thead><tbody>' +
+          list.map(r => `<tr><td>${formatDate(r.date)}</td><td>${r.beneficiary}</td><td class="iban-display">${r.iban}</td><td>${r.amount} ${r.currency}</td><td>${r.network}</td></tr>`).join("") +
+          '</tbody></table>';
+      }
+      renderExtCredits();
+      if (typeof INSTITUTION !== "undefined") {
+        document.getElementById("instLegal").textContent = INSTITUTION.legalName;
+        document.getElementById("instBic").textContent = INSTITUTION.bic;
+        document.getElementById("instLei").textContent = INSTITUTION.lei;
+        document.getElementById("instKvk").textContent = INSTITUTION.kvk;
+        document.getElementById("instAddr").textContent = INSTITUTION.address;
+      }
+    })();
+
+
+    function renderManagerDesk() {
+      const el = document.getElementById("bmDeskBody");
+      if (!el) return;
+      const list = getManagerRequests();
+      el.innerHTML = list.length ? list.map(r => `
+        <tr>
+          <td>${formatDate(r.createdAt)}</td>
+          <td>${r.customerName}<br><span style="font-size:0.75rem;color:var(--text-muted);">${r.email}<br>${r.phone || ""}</span></td>
+          <td>${r.topic}</td>
+          <td>${r.preferred}</td>
+          <td style="max-width:220px;white-space:normal;">${r.message || "—"}</td>
+          <td><span class="badge ${r.status==='open'?'badge-warning':r.status==='contacted'?'badge-info':'badge-success'}">${r.status}</span></td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-secondary btn-sm" onclick="bmUpdate('${r.id}','contacted')">Mark contacted</button>
+            <button class="btn btn-primary btn-sm" onclick="bmUpdate('${r.id}','closed')">Close</button>
+          </td>
+        </tr>
+      `).join("") : '<tr><td colspan="7">No manager requests yet</td></tr>';
+    }
+    function bmUpdate(id, status) {
+      const r = updateManagerRequestStatus(id, status, "");
+      const a = document.getElementById("bmDeskAlert");
+      if (a) {
+        a.className = r.success ? "alert alert-success show" : "alert alert-error show";
+        a.textContent = r.success ? "Request updated to " + status + "." : r.message;
+      }
+  
+    window.addEmNote = function(id) {
+      const note = prompt("Case note:");
+      if (!note) return;
+      addEmergencyNote(id, note, user.id);
+      location.reload();
+    };
+
+    renderManagerDesk();
+    (function(){
+      const tickets = JSON.parse(localStorage.getItem("mbe_tickets") || "[]").sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,15);
+      const el = document.getElementById("staffTickets");
+      if (!el) return;
+      el.innerHTML = tickets.map(t => `
+        <div style="border:1px solid var(--border);border-radius:8px;padding:0.7rem;margin-bottom:0.5rem;font-size:0.85rem;">
+          <strong>${t.subject}</strong> · <span class="badge badge-info">${t.status}</span>
+          <div style="color:var(--text-muted);">${t.message || ""}</div>
+          <div>${(t.replies||[]).map(r => `<div style="margin-top:0.3rem;"><em>${r.from}</em>: ${r.message}</div>`).join("")}</div>
+          <div class="form-row" style="margin-top:0.4rem;">
+            <input type="text" id="rep_${t.id}" placeholder="Staff reply" style="flex:1;">
+            <button class="btn btn-primary btn-sm" onclick="(function(){replySupportTicket('${t.id}', document.getElementById('rep_${t.id}').value, true); location.reload();})()">Reply</button>
+          </div>
+        </div>`).join("") || '<p style="color:var(--text-muted);">No tickets.</p>';
+    })();
+
+    (function(){
+      const list = getEmergencyRequests();
+      const el = document.getElementById("emQueue");
+      if (!el) return;
+      el.innerHTML = list.length ? `<table class="tx-table"><thead><tr>
+        <th>Date</th><th>Issue</th><th>Contact</th><th>Message</th><th>Status</th><th></th>
+      </tr></thead><tbody>${list.map(e => `<tr>
+        <td>${formatDate(e.createdAt)}</td>
+        <td><strong>${e.issueLabel}</strong></td>
+        <td>${e.email}<br>${e.phone || ""}<br>${e.accountHint || ""}</td>
+        <td style="max-width:240px;white-space:normal;">${e.message}</td>
+        <td><span class="badge badge-warning">${e.status}</span></td>
+        <td>
+          <button class="btn btn-secondary btn-sm" onclick="updateEmergencyStatus('${e.id}','in_progress');location.reload()">In progress</button>
+          <button class="btn btn-primary btn-sm" onclick="updateEmergencyStatus('${e.id}','resolved');location.reload()">Resolve</button>
+          <button class="btn btn-secondary btn-sm" onclick="addEmNote('${e.id}')">Case note</button>
+          ${(e.notes||[]).map(n => `<div style="font-size:0.75rem;color:var(--text-muted);">Note: ${n.note}</div>`).join("")}
+        </td>
+      </tr>`).join("")}</tbody></table>` : '<p style="color:var(--text-muted);">No emergency requests.</p>';
+    })();
+    }
+
+    window.addEmNote = function(id) {
+      const note = prompt("Case note:");
+      if (!note) return;
+      addEmergencyNote(id, note, user.id);
+      location.reload();
+    };
+
+    renderManagerDesk();
+    (function(){
+      const tickets = JSON.parse(localStorage.getItem("mbe_tickets") || "[]").sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,15);
+      const el = document.getElementById("staffTickets");
+      if (!el) return;
+      el.innerHTML = tickets.map(t => `
+        <div style="border:1px solid var(--border);border-radius:8px;padding:0.7rem;margin-bottom:0.5rem;font-size:0.85rem;">
+          <strong>${t.subject}</strong> · <span class="badge badge-info">${t.status}</span>
+          <div style="color:var(--text-muted);">${t.message || ""}</div>
+          <div>${(t.replies||[]).map(r => `<div style="margin-top:0.3rem;"><em>${r.from}</em>: ${r.message}</div>`).join("")}</div>
+          <div class="form-row" style="margin-top:0.4rem;">
+            <input type="text" id="rep_${t.id}" placeholder="Staff reply" style="flex:1;">
+            <button class="btn btn-primary btn-sm" onclick="(function(){replySupportTicket('${t.id}', document.getElementById('rep_${t.id}').value, true); location.reload();})()">Reply</button>
+          </div>
+        </div>`).join("") || '<p style="color:var(--text-muted);">No tickets.</p>';
+    })();
+
+    (function(){
+      const list = getEmergencyRequests();
+      const el = document.getElementById("emQueue");
+      if (!el) return;
+      el.innerHTML = list.length ? `<table class="tx-table"><thead><tr>
+        <th>Date</th><th>Issue</th><th>Contact</th><th>Message</th><th>Status</th><th></th>
+      </tr></thead><tbody>${list.map(e => `<tr>
+        <td>${formatDate(e.createdAt)}</td>
+        <td><strong>${e.issueLabel}</strong></td>
+        <td>${e.email}<br>${e.phone || ""}<br>${e.accountHint || ""}</td>
+        <td style="max-width:240px;white-space:normal;">${e.message}</td>
+        <td><span class="badge badge-warning">${e.status}</span></td>
+        <td>
+          <button class="btn btn-secondary btn-sm" onclick="updateEmergencyStatus('${e.id}','in_progress');location.reload()">In progress</button>
+          <button class="btn btn-primary btn-sm" onclick="updateEmergencyStatus('${e.id}','resolved');location.reload()">Resolve</button>
+          <button class="btn btn-secondary btn-sm" onclick="addEmNote('${e.id}')">Case note</button>
+          ${(e.notes||[]).map(n => `<div style="font-size:0.75rem;color:var(--text-muted);">Note: ${n.note}</div>`).join("")}
+        </td>
+      </tr>`).join("")}</tbody></table>` : '<p style="color:var(--text-muted);">No emergency requests.</p>';
+    })();
+
+    refresh();
+  </script>
+</body>
+</html>

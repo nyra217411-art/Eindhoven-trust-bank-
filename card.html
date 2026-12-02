@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Virtual Card | Eindhoven Trust Bank</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="navContainer"></div>
+
+  <div class="dashboard">
+    <div class="dashboard-header">
+      <div>
+        <h1>Virtual Debit Card</h1>
+        <p class="welcome">Your free MBE virtual Mastercard · Instant control</p>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:auto 1fr;gap:2rem;align-items:start;" class="card-grid">
+      <div>
+        <div id="cardVisual" class="virtual-card">
+          <div class="card-chip"></div>
+          <div class="card-number" id="cardNumber">•••• •••• •••• ••••</div>
+          <div class="card-bottom">
+            <div>
+              <div style="font-size:0.65rem;opacity:0.7;">CARD HOLDER</div>
+              <div id="cardHolder">—</div>
+            </div>
+            <div>
+              <div style="font-size:0.65rem;opacity:0.7;">EXPIRES</div>
+              <div id="cardExpiry">—</div>
+            </div>
+            <div>
+              <div style="font-size:0.65rem;opacity:0.7;">CVV</div>
+              <div id="cardCvv">•••</div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:1.2rem;display:flex;gap:0.8rem;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="freezeBtn" onclick="toggleFreeze()">Freeze Card</button>
+          <button class="btn btn-secondary" onclick="toggleDetails()">Show / Hide Details</button>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h2>Card Details & Controls</h2>
+        <table class="tx-table">
+          <tr><td style="font-weight:600;">Status</td><td id="cardStatus">—</td></tr>
+          <tr><td style="font-weight:600;">Card Type</td><td>Virtual Debit Mastercard</td></tr>
+          <tr><td style="font-weight:600;">Linked Account</td><td id="linkedAccount">—</td></tr>
+          <tr><td style="font-weight:600;">Daily Limit</td><td id="cardLimit">—</td></tr>
+        </table>
+        <p style="margin-top:1.2rem;font-size:0.9rem;color:var(--text-muted);">
+          Freezing your card immediately blocks all new payments and withdrawals. You can unfreeze it at any time.
+          Use freeze controls to manage card security at any time.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <h4>Eindhoven Trust Bank</h4>
+      <p>Stratumseind 1<br>5611 EU Eindhoven<br>Netherlands</p>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <p>+31 40 123 4567<br>support@eindhoventrustbank.nl<br>Fraud line: +31 40 999 0000</p>
+    </div>
+    <div>
+      <h4>Security</h4>
+      <p>Never share your password or PIN.<br>Always log out after your session.</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    © 2026 Eindhoven Trust Bank. All rights reserved.
+  </div>
+</footer>
+
+  <script src="js/core.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    const user = requireAuth();
+    document.getElementById("navContainer").innerHTML = renderNav("card");
+
+    let showDetails = false;
+    let card = getCard(user.id);
+    // Update holder name
+    const allCards = JSON.parse(localStorage.getItem("mbe_cards") || "[]");
+    const c = allCards.find(x => x.userId === user.id);
+    if (c) { c.holder = (user.firstName + " " + user.lastName).toUpperCase(); localStorage.setItem("mbe_cards", JSON.stringify(allCards)); }
+    card = getCard(user.id);
+
+    function renderCard() {
+      card = getCard(user.id);
+      const visual = document.getElementById("cardVisual");
+      visual.classList.toggle("frozen", card.frozen);
+
+      document.getElementById("cardNumber").textContent = showDetails ? card.number : "•••• •••• •••• " + card.number.slice(-4);
+      document.getElementById("cardHolder").textContent = card.holder || (user.firstName + " " + user.lastName).toUpperCase();
+      document.getElementById("cardExpiry").textContent = showDetails ? card.expiry : "••/••";
+      document.getElementById("cardCvv").textContent = showDetails ? card.cvv : "•••";
+
+      document.getElementById("cardStatus").innerHTML = card.frozen
+        ? '<span class="badge badge-danger">Frozen</span>'
+        : '<span class="badge badge-success">Active</span>';
+      document.getElementById("linkedAccount").textContent = user.accountNumber;
+      document.getElementById("cardLimit").textContent = formatMoney((TIERS[user.tier] || TIERS.basic).limit);
+      document.getElementById("freezeBtn").textContent = card.frozen ? "Unfreeze Card" : "Freeze Card";
+
+      // frozen badge
+      let badge = visual.querySelector(".frozen-badge");
+      if (card.frozen && !badge) {
+        const b = document.createElement("div");
+        b.className = "frozen-badge";
+        b.textContent = "FROZEN";
+        visual.appendChild(b);
+      } else if (!card.frozen && badge) badge.remove();
+    }
+
+    function toggleDetails() {
+      showDetails = !showDetails;
+      renderCard();
+    }
+    function toggleFreeze() {
+      toggleCardFreeze(user.id);
+      renderCard();
+    }
+    renderCard();
+    const u = getCurrentUser();
+    if (u.contactlessLimit) document.getElementById("clLimit").value = u.contactlessLimit;
+    if (u.dailyPosLimit) document.getElementById("posLimit").value = u.dailyPosLimit;
+    function orderPhysical() {
+      const r = requestPhysicalCard(user.id);
+      const a = document.getElementById("cardExtraAlert");
+      a.className = r.success ? "alert alert-success show" : "alert alert-error show";
+      a.textContent = r.success ? "Physical card ordered." : r.message;
+      if (r.success) document.getElementById("physStatus").textContent = "Status: ordered";
+    }
+    function setPin() {
+      const r = changeCardPin(user.id, document.getElementById("newCardPin").value);
+      const a = document.getElementById("cardExtraAlert");
+      a.className = r.success ? "alert alert-success show" : "alert alert-error show";
+      a.textContent = r.success ? "PIN updated." : r.message;
+    }
+    function saveCardLimits() {
+      setCardLimits(user.id, document.getElementById("clLimit").value, document.getElementById("posLimit").value);
+      alert("Card limits saved.");
+    }
+  </script>
+  <style>
+    @media (max-width: 768px) {.card-grid { grid-template-columns: 1fr !important; } }
+  </style>
+</body>
+</html>

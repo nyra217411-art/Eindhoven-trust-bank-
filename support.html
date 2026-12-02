@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Service | Eindhoven Trust Bank</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="navContainer"></div>
+
+  <div class="dashboard">
+    <div class="dashboard-header">
+      <div>
+        <h1>Customer Service Centre</h1>
+        <p class="welcome">We're here 24/7 · Tickets · Live chat · Callback · Knowledge base</p>
+      </div>
+    </div>
+
+    <!-- Quick contact cards -->
+    <div class="balance-cards">
+      <div class="balance-card">
+        <div class="label">Phone Support</div>
+        <div class="amount" style="font-size:1.2rem;">+31 40 123 4567</div>
+        <div class="meta">Mon–Sun 08:00–22:00 CET</div>
+      </div>
+      <div class="balance-card">
+        <div class="label">Email</div>
+        <div class="amount" style="font-size:1.1rem;">support@eindhoventrustbank.nl</div>
+        <div class="meta">Response within 24h</div>
+      </div>
+      <div class="balance-card">
+        <div class="label">Emergency / Fraud</div>
+        <div class="amount" style="font-size:1.2rem;">+31 40 999 0000</div>
+        <div class="meta">24/7 fraud hotline</div>
+      </div>
+    </div>
+
+    
+      <div class="section-card" style="grid-column:1/-1;border:2px solid var(--danger);">
+        <h2>Contact the bank — account difficulties</h2>
+        <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:0.8rem;">
+          Reach out to Eindhoven Trust Bank if your account has issues: suspected hack, frozen or restricted access, blocked transactions, or login problems. Submit a request below or call us. For active fraud, call <strong>+31 40 999 0000</strong> immediately.
+        </p>
+        <div id="emAlert" class="alert"></div>
+        <form id="emForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Issue type</label>
+              <select id="emIssue"></select>
+            </div>
+            <div class="form-group">
+              <label>Email on the account</label>
+              <input type="email" id="emEmail" required placeholder="name@email.com">
+            </div>
+            <div class="form-group">
+              <label>Phone</label>
+              <input type="tel" id="emPhone" placeholder="+31...">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Account number / IBAN (optional)</label>
+            <input type="text" id="emHint" placeholder="Helps us locate the account faster">
+          </div>
+          <div class="form-group">
+            <label>Describe the problem</label>
+            <textarea id="emMsg" rows="3" required placeholder="What happened? When did it start?"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Send to bank support</button>
+        </form>
+      </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;" class="support-grid">
+
+      <!-- Open Ticket -->
+      <div class="section-card">
+        <h2>🎫 Open a Support Ticket</h2>
+        <div id="ticketAlert" class="alert"></div>
+        <form id="ticketForm">
+          <div class="form-group">
+            <label>Category</label>
+            <select id="ticketCategory" required>
+              <option value="general">General Enquiry</option>
+              <option value="account">Account Issues</option>
+              <option value="payments">Payments & Transfers</option>
+              <option value="cards">Cards</option>
+              <option value="loans">Loans & Credit</option>
+              <option value="fraud">Fraud / Suspicious Activity</option>
+              <option value="technical">Technical Problem</option>
+              <option value="complaint">Complaint</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Priority</label>
+            <select id="ticketPriority">
+              <option value="normal">Normal</option>
+              <option value="high">High</option>
+              <option value="urgent">Urgent</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Subject</label>
+            <input type="text" id="ticketSubject" required placeholder="Brief summary">
+          </div>
+          <div class="form-group">
+            <label>Message</label>
+            <textarea id="ticketMessage" required rows="4" placeholder="Describe your issue in detail..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Submit Ticket</button>
+        </form>
+      </div>
+
+      <!-- Request Callback -->
+      <div class="section-card">
+        <h2>📞 Request a Callback</h2>
+        <div id="callbackAlert" class="alert"></div>
+        <form id="callbackForm">
+          <div class="form-group">
+            <label>Preferred Phone Number</label>
+            <input type="tel" id="cbPhone" required placeholder="+316...">
+          </div>
+          <div class="form-group">
+            <label>Preferred Time</label>
+            <select id="cbTime">
+              <option>As soon as possible</option>
+              <option>Morning (09:00–12:00)</option>
+              <option>Afternoon (12:00–17:00)</option>
+              <option>Evening (17:00–20:00)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Topic</label>
+            <input type="text" id="cbTopic" placeholder="What would you like to discuss?">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Request Callback</button>
+        </form>
+
+        <hr style="margin:1.5rem 0;border:none;border-top:1px solid var(--border);">
+
+        <h2>💬 Live Chat </h2>
+        <div id="chatBox" style="background:var(--bg);border:1px solid var(--border);border-radius:10px;height:180px;overflow-y:auto;padding:0.8rem;margin-bottom:0.8rem;font-size:0.9rem;">
+          <div style="color:var(--text-muted);">Chat agent will appear here...</div>
+        </div>
+        <div style="display:flex;gap:0.5rem;">
+          <input type="text" id="chatInput" placeholder="Type a message..." style="flex:1;padding:0.6rem;border-radius:8px;border:1.5px solid var(--border);">
+          <button class="btn btn-primary btn-sm" onclick="sendChat()">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Your Tickets -->
+    <div class="section-card" style="margin-top:1.5rem;">
+      <h2>Your Support Tickets</h2>
+      <div id="ticketsList"></div>
+    </div>
+
+    <!-- Knowledge Base / FAQ -->
+    <div class="section-card">
+      <h2>📚 Knowledge Base & FAQ</h2>
+      <div style="line-height:1.85;font-size:0.95rem;">
+        <details style="margin-bottom:0.8rem;">
+          <summary style="cursor:pointer;font-weight:600;">How long do transfers take?</summary>
+          <p style="color:var(--text-muted);margin-top:0.4rem;">Local MBE transfers are instant. SEPA usually 1 business day. International SWIFT can take 1–5 business days.</p>
+        </details>
+        <details style="margin-bottom:0.8rem;">
+          <summary style="cursor:pointer;font-weight:600;">How do I report fraud?</summary>
+          <p style="color:var(--text-muted);margin-top:0.4rem;">Call the 24/7 fraud hotline +31 40 999 0000, freeze your card immediately in the Card section, and open an Urgent ticket under “Fraud / Suspicious Activity”.</p>
+        </details>
+        <details style="margin-bottom:0.8rem;">
+          <summary style="cursor:pointer;font-weight:600;">How do I upgrade my account tier?</summary>
+          <p style="color:var(--text-muted);margin-top:0.4rem;">Go to Profile → Upgrade Account and choose Standard, Premium, or Elite for higher limits.</p>
+        </details>
+        <details style="margin-bottom:0.8rem;">
+          <summary style="cursor:pointer;font-weight:600;">What is the transaction PIN?</summary>
+          <p style="color:var(--text-muted);margin-top:0.4rem;">A 4–6 digit PIN you set under Tools. It is required for transfers once enabled.</p>
+        </details>
+        <details style="margin-bottom:0.8rem;">
+          <summary style="cursor:pointer;font-weight:600;">How do investments work?</summary>
+          <p style="color:var(--text-muted);margin-top:0.4rem;">Visit the Invest page, choose a product, and invest from €50. You can withdraw anytime.</p>
+        </details>
+        <details style="margin-bottom:0.8rem;">
+          <summary style="cursor:pointer;font-weight:600;">Can I pay with Bitcoin?</summary>
+          <p style="color:var(--text-muted);margin-top:0.4rem;">Yes — use Tools → Pay with Bitcoin. </p>
+        </details>
+        <details style="margin-bottom:0.8rem;">
+          <summary style="cursor:pointer;font-weight:600;">How do I freeze my virtual card?</summary>
+          <p style="color:var(--text-muted);margin-top:0.4rem;">Open the Card page and click Freeze Card. You can unfreeze it at any time.</p>
+        </details>
+        <details>
+          <summary style="cursor:pointer;font-weight:600;">Contact Compliance / Admin</summary>
+          <p style="color:var(--text-muted);margin-top:0.4rem;">For compliance matters contact the bank administrator. Admin access is restricted to authorised staff only.</p>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <h4>Eindhoven Trust Bank</h4>
+      <p>Stratumseind 1<br>5611 EU Eindhoven<br>Netherlands</p>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <p>+31 40 123 4567<br>support@eindhoventrustbank.nl<br>Fraud line: +31 40 999 0000</p>
+    </div>
+    <div>
+      <h4>Security</h4>
+      <p>Never share your password or PIN.<br>Always log out after your session.</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    © 2026 Eindhoven Trust Bank. All rights reserved.
+  </div>
+</footer>
+
+  <script src="js/core.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    const user = requireAuth();
+    document.getElementById("navContainer").innerHTML = renderNav("support");
+    document.getElementById("emIssue").innerHTML = EMERGENCY_ISSUES.map(i => `<option value="${i.id}">${i.label}</option>`).join("");
+    document.getElementById("emEmail").value = user.email || "";
+    document.getElementById("emPhone").value = user.phone || "";
+    document.getElementById("emForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const r = submitEmergencyHelp({
+        issueType: document.getElementById("emIssue").value,
+        email: document.getElementById("emEmail").value,
+        phone: document.getElementById("emPhone").value,
+        accountHint: document.getElementById("emHint").value,
+        message: document.getElementById("emMsg").value
+      });
+      const a = document.getElementById("emAlert");
+      a.className = r.success ? "alert alert-success show" : "alert alert-error show";
+      a.textContent = r.success ? r.message : r.message;
+      if (r.success) document.getElementById("emMsg").value = "";
+    });
+
+    // Prefill phone
+    document.getElementById("cbPhone").value = user.phone || "";
+
+    // Enhanced ticket create (store category + priority)
+    document.getElementById("ticketForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const subject = "[" + document.getElementById("ticketCategory").value.toUpperCase() + " / " +
+        document.getElementById("ticketPriority").value + "] " + document.getElementById("ticketSubject").value;
+      const msg = document.getElementById("ticketMessage").value;
+      createTicket(user.id, subject, msg);
+      document.getElementById("ticketAlert").className = "alert alert-success show";
+      document.getElementById("ticketAlert").textContent = "Ticket submitted. Our team will respond soon.";
+      this.reset();
+      renderTickets();
+    });
+
+    // Callback
+    document.getElementById("callbackForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const phone = document.getElementById("cbPhone").value;
+      const time = document.getElementById("cbTime").value;
+      const topic = document.getElementById("cbTopic").value || "General";
+      createTicket(user.id, "[CALLBACK] " + topic, "Please call " + phone + " – Preferred time: " + time);
+      addNotification(user.id, "Callback Requested", "We will call you at " + phone + " (" + time + ").", "info");
+      document.getElementById("callbackAlert").className = "alert alert-success show";
+      document.getElementById("callbackAlert").textContent = "Callback requested successfully!";
+      this.reset();
+      document.getElementById("cbPhone").value = user.phone || "";
+      renderTickets();
+    });
+
+    // Live chat
+    const replies = [
+      "Thank you for contacting MBE Customer Service. How can I help you today?",
+      "I understand. Let me look into that for you.",
+      "You can also manage this from your Profile or Tools section.",
+      "Is there anything else I can help you with?",
+      "For account security issues, please also consider freezing your card immediately.",
+      "A support ticket has been noted. An agent may follow up by email."
+    ];
+    let chatStep = 0;
+    function sendChat() {
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+      const box = document.getElementById("chatBox");
+      if (chatStep === 0) box.innerHTML = "";
+      box.innerHTML += `<div style="margin-bottom:0.6rem;"><strong>You:</strong> ${text}</div>`;
+      input.value = "";
+      box.scrollTop = box.scrollHeight;
+      setTimeout(() => {
+        const reply = replies[Math.min(chatStep, replies.length - 1)];
+        box.innerHTML += `<div style="margin-bottom:0.6rem;color:var(--accent-dark);"><strong>ETB Agent:</strong> ${reply}</div>`;
+        box.scrollTop = box.scrollHeight;
+        chatStep++;
+      }, 800);
+    }
+    document.getElementById("chatInput").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") { e.preventDefault(); sendChat(); }
+    });
+
+    function renderTickets() {
+      const tickets = getTickets(user.id);
+      const el = document.getElementById("ticketsList");
+      if (tickets.length === 0) {
+        el.innerHTML = '<p style="color:var(--text-muted);">No support tickets yet.</p>';
+        return;
+      }
+      el.innerHTML = tickets.map(t => `
+        <div class="ticket-card">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.4rem;">
+            <strong>${t.subject}</strong>
+            <span class="badge ${t.status === 'open' ? 'badge-warning' : 'badge-success'}">${t.status}</span>
+          </div>
+          <p style="font-size:0.85rem;color:var(--text-muted);margin-top:0.4rem;">${t.message}</p>
+          <div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.4rem;">${formatDate(t.date)} · #${t.id.slice(-6)}</div>
+        </div>
+      `).join("");
+    }
+    renderTickets();
+  </script>
+  <style>
+    @media (max-width: 768px) {.support-grid { grid-template-columns: 1fr !important; } }
+    details summary { color: var(--primary); }
+    [data-theme="dark"] details summary { color: var(--accent); }
+  </style>
+</body>
+</html>

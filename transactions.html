@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transactions | Eindhoven Trust Bank</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="navContainer"></div>
+
+  <div class="dashboard">
+    <div class="dashboard-header">
+      <div>
+        <h1>Transaction History</h1>
+        <p class="welcome">Full transaction history · Debits, credits & status</p>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.8rem;">
+        <h2 style="margin:0;">All Transactions</h2>
+        <div>
+          <select id="filterType" style="padding:0.5rem 0.8rem;border-radius:8px;border:1.5px solid var(--border);">
+            <option value="all">All types</option>
+            <option value="credit">Credits only</option>
+            <option value="debit">Debits only</option>
+            <option value="flagged">Flagged only</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="tx-table">
+          <thead>
+            <tr>
+              <th>Date & Time</th>
+              <th>Reference</th>
+              <th>Description</th>
+              <th>Counterparty</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="txBody">
+            <tr><td colspan="6" class="text-center">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Security info -->
+    <div class="section-card">
+      <h2>🛡 Fraud Protection Active</h2>
+      <p style="color:var(--text-muted);font-size:0.95rem;margin-bottom:1rem;">
+        Every transaction on your account is automatically screened using multiple risk rules:
+      </p>
+      <ul style="color:var(--text-muted);padding-left:1.2rem;font-size:0.9rem;line-height:1.8;">
+        <li>Unusual large amounts relative to your account tier</li>
+        <li>Multiple rapid transfers in a short time window</li>
+        <li>Large transfers during unusual hours</li>
+        <li>Flagged transactions appear with a warning badge for your review</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <h4>Eindhoven Trust Bank</h4>
+      <p>Stratumseind 1<br>5611 EU Eindhoven<br>Netherlands</p>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <p>+31 40 123 4567<br>support@eindhoventrustbank.nl<br>Fraud line: +31 40 999 0000</p>
+    </div>
+    <div>
+      <h4>Security</h4>
+      <p>Never share your password or PIN.<br>Always log out after your session.</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    © 2026 Eindhoven Trust Bank. All rights reserved.
+  </div>
+</footer>
+
+  <script src="js/core.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    const user = requireAuth();
+    document.getElementById("navContainer").innerHTML = renderNav("transactions");
+    if (!user) throw new Error("Not authenticated");
+
+    function render(filter = "all") {
+      let txs = getTransactions(user.id);
+      if (filter === "credit") txs = txs.filter(t => t.type === "credit");
+      if (filter === "debit") txs = txs.filter(t => t.type === "debit");
+      if (filter === "flagged") txs = txs.filter(t => t.flagged);
+
+      const tbody = document.getElementById("txBody");
+      if (txs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center">No transactions found</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = txs.map(tx => `
+        <tr>
+          <td>${formatDate(tx.date)}</td>
+          <td style="font-family:monospace;font-size:0.8rem;">${tx.id}</td>
+          <td>
+            ${tx.description}
+            ${tx.flagged ? `<br><small style="color:var(--warning);">⚠ ${tx.flagReason || "Flagged for review"}</small>` : ""}
+          </td>
+          <td>${tx.counterparty || "—"}</td>
+          <td class="tx-amount ${tx.type}">${tx.type === "credit" ? "+" : "−"}${formatMoney(tx.amount)}</td>
+          <td>
+            <span class="badge ${tx.flagged ? "badge-warning" : "badge-success"}">
+              ${tx.flagged ? "Flagged" : "Completed"}
+            </span>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    render();
+    document.getElementById("filterType").addEventListener("change", function() {
+      render(this.value);
+    });
+  </script>
+</body>
+</html>

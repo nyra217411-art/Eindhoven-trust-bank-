@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Open an Account | Eindhoven Trust Bank</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">
+      <div class="logo-icon">ETB</div>
+      <span>Eindhoven Trust Bank</span>
+    </div>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="login.html">Log in</a>
+    </div>
+  </nav>
+
+  <div class="auth-container">
+    <div class="auth-card" style="max-width:520px;">
+      <div style="text-align:center;margin-bottom:0.5rem;">
+        <span class="secure-badge">Secure account opening</span>
+      </div>
+      <h1 style="text-align:center;">Open an account</h1>
+      <p class="subtitle" style="text-align:center;">Complete the required details below</p>
+
+      <div id="alert" class="alert"></div>
+
+      <form id="registerForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="firstName">First name *</label>
+            <input type="text" id="firstName" required placeholder="First name" autocomplete="given-name">
+          </div>
+          <div class="form-group">
+            <label for="lastName">Last name *</label>
+            <input type="text" id="lastName" required placeholder="Last name" autocomplete="family-name">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="maidenName">Maiden name</label>
+          <input type="text" id="maidenName" placeholder="Maiden name (if applicable)">
+        </div>
+
+        <div class="form-group">
+          <label for="otherName">Other name</label>
+          <input type="text" id="otherName" placeholder="Middle name or other known name">
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email address *</label>
+          <input type="email" id="email" required placeholder="name@example.com" autocomplete="email">
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Phone number *</label>
+          <input type="tel" id="phone" required placeholder="+31 6 12345678" autocomplete="tel">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="country">Country *</label>
+            <input type="text" id="country" required placeholder="Netherlands" value="Netherlands" autocomplete="country-name">
+          </div>
+          <div class="form-group">
+            <label for="zipCode">Zip / postal code *</label>
+            <input type="text" id="zipCode" required placeholder="5611 EU" autocomplete="postal-code">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="address">Full address *</label>
+          <textarea id="address" required rows="2" placeholder="Street, number, city, additional details" autocomplete="street-address"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Create password *</label>
+          <input type="password" id="password" required minlength="8" placeholder="Min. 8 characters" autocomplete="new-password">
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirm password *</label>
+          <input type="password" id="confirmPassword" required placeholder="Repeat password" autocomplete="new-password">
+        </div>
+
+        <div class="form-group">
+          <label for="inviteCode">Invite code (optional)</label>
+          <input type="text" id="inviteCode" placeholder="Friend's invite code">
+        </div>
+
+        <p style="font-size:0.78rem;color:var(--text-muted);margin:0.5rem 0 0.8rem;">* Required fields</p>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">
+          Create my account
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        Already have an account? <a href="login.html">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-bottom" style="border:none;">
+      © 2026 Eindhoven Trust Bank N.V. All rights reserved.
+    </div>
+  </footer>
+
+  <script src="js/core.js"></script>
+  <script>
+    if (getCurrentUser()) window.location.href = "dashboard.html";
+
+    document.getElementById("email").addEventListener("blur", function() {
+      const v = this.value.trim();
+      if (v && !isValidEmailFormat(v)) {
+        this.style.borderColor = "var(--danger)";
+      } else {
+        this.style.borderColor = "";
+      }
+    });
+
+    document.getElementById("registerForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const alertEl = document.getElementById("alert");
+      const password = document.getElementById("password").value;
+      const confirm = document.getElementById("confirmPassword").value;
+      if (password !== confirm) {
+        alertEl.className = "alert alert-error show";
+        alertEl.textContent = "Passwords do not match.";
+        return;
+      }
+
+      const emailVal = document.getElementById("email").value.trim().toLowerCase();
+      if (!isValidEmailFormat(emailVal)) {
+        alertEl.className = "alert alert-error show";
+        alertEl.textContent = "Please enter a valid email address format (example: name@domain.com).";
+        document.getElementById("email").focus();
+        return;
+      }
+
+      const data = {
+        firstName: document.getElementById("firstName").value.trim(),
+        lastName: document.getElementById("lastName").value.trim(),
+        maidenName: document.getElementById("maidenName").value.trim(),
+        otherName: document.getElementById("otherName").value.trim(),
+        email: emailVal,
+        phone: document.getElementById("phone").value.trim(),
+        country: document.getElementById("country").value.trim(),
+        zipCode: document.getElementById("zipCode").value.trim(),
+        address: document.getElementById("address").value.trim(),
+        password: password
+      };
+
+      if (!data.phone || !data.firstName || !data.lastName || !data.email || !data.country || !data.zipCode || !data.address) {
+        alertEl.className = "alert alert-error show";
+        alertEl.textContent = "Please complete all required account opening fields.";
+        return;
+      }
+
+      const result = createUser(data);
+      const inv = document.getElementById("inviteCode").value.trim();
+      if (result.success && inv) {
+        try { applyReferral(result.user.id, inv); } catch (err) {}
+      }
+
+      if (result.success) {
+        alertEl.className = "alert alert-success show";
+        alertEl.textContent = "Account created successfully. A €100 welcome credit has been applied. Redirecting to login...";
+        setTimeout(function() { window.location.href = "login.html"; }, 1200);
+      } else {
+        alertEl.className = "alert alert-error show";
+        alertEl.textContent = result.message || "Could not create account.";
+      }
+    });
+  </script>
+</body>
+</html>
